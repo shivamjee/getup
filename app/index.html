@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Getup</title>
+<meta name="claude:search" content="A private closet app. Claude picks an outfit from your own clothes for the weather and your day, and learns how you dress for office, parties and trips. Add clothes from photos of pieces laid out or outfits you wore, mix your own looks, see them put together, and pack for trips. Also known as a digital wardrobe or outfit planner.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1b1b19;--soft:#63635e;--line:#dddcd7;--tile:#f4f3f0;--bad:#a3271b}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:32px;font-weight:500;line-height:1.05;letter-spacing:-.025em}h2{font-size:21px;font-weight:500;line-height:1.15}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;align-items:center;gap:26px;padding:0 32px;height:60px;border-bottom:1px solid var(--line)}
+.top b{font-weight:600;letter-spacing:-.02em;font-size:18px;margin-right:auto}
+.top button,.cats button{min-height:44px;color:var(--soft);border-bottom:1.5px solid transparent}
+[aria-current=page],.cats [aria-pressed=true]{color:var(--ink)!important;border-color:var(--ink)!important}
+main{max-width:1240px;margin:0 auto;padding:30px 32px 70px}
+.row{display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap}.push{margin-left:auto}
+.soft{color:var(--soft)}.err{color:var(--bad)}
+.btn{min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:2px;font-weight:500}
+.btn.main{background:var(--ink);color:var(--bg)}
+.cats{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;margin:20px 0 12px;border-bottom:1px solid var(--line)}.cats button{flex:none;margin-bottom:-1px}
+select,input:not([type=checkbox],[type=file]){min-height:44px;border:1px solid var(--line);border-radius:2px;background:var(--bg);padding:0 10px;width:100%}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}.filters>*{flex:0 1 170px}
+.grid{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:30px 16px}
+.item{text-align:left;display:block;width:100%}.item b,.rail b{display:block;font-weight:500;margin-top:10px;line-height:1.25}.item span,.rail span{font-size:14px;color:var(--soft)}
+.tile{display:block;background:var(--tile);aspect-ratio:4/5;padding:11%;position:relative}.tile img,.tile canvas{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 5px 7px #0002)}
+.rail{position:relative;display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x proximity;padding:0 4px 20px;scrollbar-width:thin}
+.rail button{flex:0 0 172px;text-align:left;scroll-snap-align:start;position:relative;padding-top:46px}
+.rail button::before{content:"";position:absolute;top:8px;left:-30px;right:-30px;height:3px;background:linear-gradient(#c9c8c4,#7f7e7a)}
+.rail button::after{content:"";position:absolute;top:3px;left:50%;height:46px;border-left:1.5px solid #8b8a86}
+.rail img{display:block;width:100%;height:290px;object-fit:contain;object-position:50% 0;filter:drop-shadow(0 7px 8px #0003)}
+.dark-ok{background:var(--tile);color:#1b1b19;margin:0 -32px;padding:20px 32px}.dark-ok .rail span{color:#5d5d58}
+.drop{border:1px dashed var(--soft);display:grid;justify-items:center;text-align:center;gap:14px;padding:clamp(36px,8vw,84px) 20px;margin:24px 0}
+.drop.over{background:var(--tile)}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;padding:0;list-style:none}.tips b{display:block;font-weight:500}
+.pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin:22px 0}
+.piece{position:relative;cursor:pointer;display:block}.piece input{position:absolute;top:8px;left:8px;width:24px;height:24px;z-index:1;accent-color:#1b1b19}
+.review{display:grid;gap:26px;margin:22px 0}.review>article{display:grid;grid-template-columns:200px 1fr;gap:22px;border-top:1px solid var(--line);padding-top:22px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-content:start}.f label{font-size:14px;color:var(--soft)}.f label>*{display:block;color:var(--ink);margin-top:3px}.f .wide{grid-column:1/-1}
+.f .tick{display:flex;gap:9px;align-items:center;align-self:end;min-height:44px}.f .tick input,.uses input{width:22px;height:22px;margin:0;accent-color:#1b1b19}.uses{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:0 18px;font-size:14px;color:var(--soft)}.f .uses label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:16px;color:var(--ink)}.f .uses label>*{margin:0}#tfind{margin-top:18px;flex-wrap:nowrap;max-width:620px}#tfind .btn{flex:none}.filters #find{flex:1 1 240px}
+dialog{border:0;border-radius:3px;background:var(--bg);color:var(--ink);width:min(820px,94vw);max-height:92dvh;padding:24px}dialog::backdrop{background:#0008}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:26px}
+@media(max-width:680px){.top{padding:0 16px;gap:20px}main{padding:22px 16px 60px}.grid{grid-template-columns:1fr 1fr;gap:24px 12px}.filters>*{flex:1 1 30%}.filters input{flex-basis:100%}.two{grid-template-columns:1fr}.two .tile{aspect-ratio:3/2;padding:5%}.review>article{grid-template-columns:104px 1fr;gap:14px}.f{grid-template-columns:1fr 1fr}.dark-ok{margin:0 -16px;padding:16px}.rail button{flex-basis:146px}.rail img{height:240px}}
+body{min-height:100dvh;display:flex;flex-direction:column}main{flex:1;width:100%}main>section{scroll-margin-top:400px}#work:not(:empty){margin-top:22px}
+.mark{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;width:26px;height:26px;flex:none}.top b{display:flex;align-items:center;gap:9px}.hello .mark{width:72px;height:72px;stroke-width:2.2;margin-left:-6px}
+.top nav{display:flex;gap:24px}
+textarea{font:inherit;font-size:16px;color:inherit;width:100%;border:1px solid var(--line);border-radius:2px;background:var(--bg);padding:10px;resize:vertical;min-height:84px}
+.link{min-height:44px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--soft)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.chips button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:2px}.chips [aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.split{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:36px;margin-top:22px;align-items:start}
+.board{background:var(--tile);aspect-ratio:1/1.08;padding:6%;display:flex;gap:5%}.board>div{flex:1;display:flex;flex-direction:column;gap:4%}.board img{flex:1 1 0;min-height:0;width:100%;object-fit:contain;filter:drop-shadow(0 6px 8px #0002)}
+.board.empty{display:grid;place-items:center;text-align:center;color:var(--soft)}
+.why{list-style:none;padding:0;margin:18px 0}.why li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:12px 0;border-top:1px solid var(--line)}.why b{font-weight:500}.why span{grid-column:1;color:var(--soft);font-size:15px}.why button{grid-row:1/3;grid-column:2}
+.board.worn{display:block;padding:0;position:relative;overflow:hidden}.board.big{aspect-ratio:4/5;max-width:64vh;margin:0 auto}.worn span{position:absolute;filter:drop-shadow(0 .4em .5em #0003)}.board.worn img{width:100%;height:100%;filter:none;display:block}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}.strip button{flex:0 0 96px;border:1.5px solid transparent}.strip .tile{aspect-ratio:1}.strip [aria-pressed=true]{border-color:var(--ink)}
+.lab{font-weight:500;margin:14px 0 6px}
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:22px 0}.modes button{text-align:left;border:1px solid var(--line);border-radius:2px;padding:16px;display:grid;gap:4px;align-content:start}.modes [aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.modes b{font-weight:500}.modes svg{height:52px;margin-bottom:8px}.modes span{font-size:15px;color:var(--soft)}
+svg.ln{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+details{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:500;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"Show";font-weight:400;color:var(--soft)}[open]>summary::after{content:"Hide"}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px;padding:6px 0 22px}.how ol,.how ul{margin:8px 0 0;padding-left:20px;display:grid;gap:8px}.how h2{font-size:17px}
+.cover{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:end;margin:22px 0 44px}.cover h2{font-size:clamp(30px,5vw,52px);letter-spacing:-.03em;font-weight:400;line-height:1.02;margin:6px 0 14px;overflow-wrap:break-word}
+.pic{width:100%;aspect-ratio:1/1.08;object-fit:cover;display:block;background:var(--tile)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px;margin:20px 0}.form label{font-weight:500}.form label>*{display:block;margin-top:5px;font-weight:400}.form .wide{grid-column:1/-1}.form small{color:var(--soft);font-size:14px}
+.hello{max-width:640px;padding:clamp(20px,8vh,90px) 0;display:grid;gap:20px}.hello h1{font-size:clamp(38px,7vw,60px);font-weight:400}
+.steps{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 32px calc(12px + env(safe-area-inset-bottom));z-index:5}.steps .row{max-width:1176px;margin:0 auto;flex-wrap:nowrap;padding-right:44px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin:22px 0}.shots canvas{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;margin-bottom:8px}
+#msg:empty,#tmsg:empty,#bmsg:empty,#smsg:empty,#nmsg:empty,#rmsg:empty,#mmsg:empty{display:none}
+@media(max-width:820px){.ask #tboard{order:2}.ask #tgo{width:100%}.split,.cover{grid-template-columns:1fr;gap:22px}.how{grid-template-columns:1fr}}
+@media(max-width:680px){.top nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);justify-content:space-around;gap:0;padding-bottom:env(safe-area-inset-bottom)}.top nav button{min-height:54px;padding:0 6px;font-size:15px}body.nav main{padding-bottom:110px}.modes{grid-template-columns:1fr}.modes button{grid-template-columns:78px 1fr;column-gap:14px}.board.empty{aspect-ratio:2.4/1}.modes svg{grid-row:1/3;height:44px;margin:0}.form{grid-template-columns:1fr}.steps{padding-left:16px;padding-right:16px}.board{aspect-ratio:1/1.05}}
+</style>
+</head>
+<body class="nav">
+<header class="top"><b><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M30.2 7.6A8.5 8.5 0 1 0 32.5 13.500H25.500M24 22v4.500L5.800 37.200A2.200 2.200 0 0 0 6.900 41.300H41.100A2.200 2.200 0 0 0 42.200 37.200L24 26.500"/></svg>Getup</b><nav id="nav" aria-label="Main"><button data-go="today">Today</button><button data-go="closet">Closet</button><button data-go="build">Build</button><button data-go="looks">Looks</button><button data-go="style">My style</button></nav><button data-go="profile" id="probtn">Profile</button><button data-go="add" id="addbtn">Add clothes</button></header>
+<main>
+<section id="wait"><p role="status" id="wmsg">Opening your closet...</p></section>
+<section id="hello" hidden><div class="hello"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M30.2 7.6A8.5 8.5 0 1 0 32.5 13.500H25.500M24 22v4.500L5.800 37.200A2.200 2.200 0 0 0 6.900 41.300H41.100A2.200 2.200 0 0 0 42.200 37.200L24 26.500"/></svg><h1>Get dressed from what you own</h1><p>Getup keeps your clothes in one place. Claude picks an outfit for the weather and your day, and learns how you dress for work, parties and trips.</p><p class="soft">Setup has two short steps: add some clothes and say a little about your days. You can skip either one and change everything later in Profile. Your photos and answers are saved in your own private copy of this page.</p></div></section>
+<section id="today" hidden>
+ <h1 id="date"></h1><form class="row" id="tfind"><input id="tq" type="search" maxlength="40" enterkeyhint="search" placeholder="Gym, grocery run, dinner, black jeans" aria-label="What are you dressing for?"><button class="btn">Search</button></form><div class="chips" id="occ" role="group" aria-label="Occasion"></div>
+ <div class="row" id="wx"></div>
+ <div class="split" id="tsplit"><div id="tboard"></div><div><label class="lab" style="display:block;margin-top:0">Anything special today?<input id="plan" maxlength="200" placeholder="Dinner outside, lots of walking" style="margin-top:6px"></label><p id="tmsg" role="status" style="margin-top:14px"></p><div id="tinfo"></div></div></div><div id="tmatch"></div>
+</section>
+<section id="trip" hidden>
+ <button class="link" data-go="today">Back to Today</button><h1 style="margin-top:8px">Pack for a trip</h1>
+ <div class="form"><label class="wide">Where<input id="tplace" maxlength="80" placeholder="Lisbon"></label><label>First day<input id="tfrom" type="date"></label><label>Nights<input id="tn" type="number" min="1" max="30" value="3" inputmode="numeric"></label><label class="wide">Plans<input id="tplan" maxlength="200" placeholder="Museums, one nice dinner, a beach day"></label></div>
+ <p class="lab">Outfits for</p><div class="chips" id="tfor" role="group" aria-label="Outfits for" style="margin-top:6px"></div>
+ <button class="btn main" id="pack">Make a packing list</button><p id="rmsg" role="status" style="margin-top:14px"></p><div id="trips"></div>
+</section>
+<section id="build" hidden>
+ <h1>Build</h1><div class="split"><div id="bboard"></div><div>
+ <div class="row"><label style="flex:1 1 150px" class="soft">Dressing for<select id="bocc" style="margin-top:4px;color:var(--ink)"></select></label></div>
+ <div class="row" style="margin-top:12px"><button class="btn main" id="bfill">Fill the rest</button><button class="btn" id="bsave">Save look</button><button class="btn" id="bwear">Wear today</button><button class="link" id="bclear">Clear</button></div>
+ <p id="bmsg" role="status" style="margin-top:12px"></p><div id="bpick"></div></div></div>
+</section>
+<section id="looks" hidden><h1>Looks</h1><div id="llist"></div></section>
+<section id="style" hidden><h1>My style</h1><p id="nmsg" role="status" class="soft" style="margin-top:10px"></p><div id="snotes"></div></section>
+<section id="profile" hidden>
+ <h1 id="sh">Profile</h1><p class="soft" style="margin-top:10px;max-width:60ch">Claude reads this every time it picks an outfit. Changes save by themselves.</p>
+ <div class="form" id="pform">
+ <label>City<input name="city" maxlength="80" placeholder="Seattle"><small>For the weather. Claude searches the web for it.</small></label>
+ <label>Temperature in<select name="unit"><option value="F">Fahrenheit</option><option value="C">Celsius</option></select></label>
+ <label class="wide">A normal week<input name="days" maxlength="300" placeholder="Office three days, school run, gym"></label>
+ <label>Dress code at work<input name="dress" maxlength="200" placeholder="Smart casual, no jeans on Mondays"></label>
+ <label>You usually feel<select name="temp"><option>About average</option><option>Cold</option><option>Warm</option></select></label>
+ <label class="wide">Never suggest<input name="never" maxlength="300" placeholder="Shorts, anything orange"></label></div>
+ <p id="smsg" role="status" class="soft"></p>
+ <div id="pmore"></div>
+</section>
+<section id="closet" hidden>
+ <div class="row"><h1>Closet</h1><span class="soft" id="count"></span><button class="btn push" id="view" aria-pressed="false">Show on a rail</button></div>
+ <div class="cats" id="cats"></div><div class="chips" id="sorts" role="group" aria-label="Kind" hidden></div>
+ <div class="filters"><input id="find" type="search" placeholder="Gym shorts, black jeans" aria-label="Search your closet"><select id="fuse" aria-label="Good for"></select><select id="fcolor" aria-label="Color"></select><select id="fstyle" aria-label="Style"></select></div>
+ <p id="state" role="status">Opening your closet...</p>
+ <div id="list"></div>
+ <p id="samples" class="row soft" style="margin-top:44px" hidden><span>These are sample clothes, so you can try things out.</span><button class="btn" id="wipe">Remove samples</button></p>
+</section>
+<section id="add" hidden>
+ <h1>Add clothes</h1>
+ <div id="start">
+  <div class="modes" role="group" aria-label="What is in your photos">
+   <button data-mode="flat"><svg class="ln" viewBox="0 0 92 52" aria-hidden="true"><path d="M10 8l8-4q5 4 10 0l8 4 4 9-7 3v24H13V20l-7-3zM54 4h18l3 42h-8l-4-28-4 28h-8zM82 30h7v14h-7z"/></svg><b>Clothes laid out</b><span>One piece or several in a photo. Getup cuts them apart.</span></button>
+   <button data-mode="worn"><svg class="ln" viewBox="0 0 92 52" aria-hidden="true"><rect x="26" y="2" width="40" height="48" rx="2"/><circle cx="46" cy="11" r="4"/><path d="M39 18h14l3 13-4 1v0l1 14h-5l-2-12-2 12h-5l1-14-4-1z"/></svg><b>Outfits you wore</b><span>Mirror selfies and full-length photos. Claude finds each piece and learns your style.</span></button>
+  </div>
+  <details id="how"><summary>How to add photos</summary><div class="how"><div><h2>Step by step</h2><ol id="howsteps"></ol></div><div><h2>What you can use</h2><ul><li>Several pieces in one photo, not touching</li><li>One piece on its own, which looks sharpest</li><li>An outfit you wore, if most of you is in the frame</li><li>A product picture from a shop, or a cut-out saved from your iPhone</li></ul><h2 style="margin-top:16px">What does not work</h2><ul><li>Piles and folded stacks, because hidden parts stay hidden</li><li>Videos</li><li>HEIC files on a computer. Export them as JPEG first. An iPhone usually converts them for you.</li></ul></div></div></details>
+  <div class="drop" id="drop"><h2 id="dt"></h2><p class="soft" style="max-width:46ch" id="dp"></p><button class="btn main" id="choose">Choose photos</button><input id="file" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden></div>
+ </div>
+ <p id="msg" role="status" style="margin-top:16px"></p>
+ <div id="work"></div>
+</section>
+</main>
+<div class="steps" id="steps" hidden><div class="row"><button class="link" id="sback">Back</button><span class="soft push" id="sn"></span><button class="btn main" id="snext">Next</button></div></div>
+<dialog id="d" aria-label="Details"></dialog><input id="rfile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+<script>
+{
+const TABS={outer:'Jackets',layer:'Hoodies and sweaters',top:'Tops',pants:'Pants',shorts:'Shorts',skirt:'Skirts',dress:'Dresses and sets',shoes:'Shoes',extra:'Extras'};
+// type: [name, slot in an outfit, closet tab if it differs from the slot, extra search words]
+const TYPES={jacket:['Light jackets','outer','','bomber'],blazer:['Blazers','outer','','suit'],rainjacket:['Rain jackets','outer'],puffer:['Puffers and coats','outer','','winter'],
+ hoodie:['Hoodies','layer'],sweater:['Sweaters','layer','','jumper knit'],
+ tee:['T-shirts','top','','tee'],longtee:['Long-sleeve tees','top','','tshirt'],gymtop:['Gym tops','top','','tshirt'],polo:['Polos','top'],shirt:['Button-up shirts','top'],jersey:['Jerseys','top'],blouse:['Blouses and tanks','top'],sweatshirt:['Sweatshirts','top'],
+ jeans:['Jeans','bottom','pants','denim'],chinos:['Chinos','bottom','pants','trousers khakis'],dresspants:['Dress pants','bottom','pants','trousers slacks'],cargo:['Cargo pants','bottom','pants'],sweatpants:['Sweatpants','bottom','pants','joggers'],leggings:['Leggings','bottom','pants'],
+ shorts:['Casual shorts','bottom','shorts'],gymshorts:['Gym shorts','bottom','shorts'],skirt:['Skirts','bottom','skirt'],
+ dress:['Dresses','dress'],jumpsuit:['Jumpsuits','dress'],set:['Sets and suits','dress'],
+ runners:['Running shoes','shoes','','trainers'],sneakers:['Sneakers','shoes','','trainers'],loafers:['Loafers','shoes'],dressshoes:['Dress shoes','shoes','','oxfords'],boots:['Boots','shoes'],sandals:['Sandals','shoes'],heels:['Heels','shoes'],
+ bag:['Bags','extra'],hat:['Hats','extra'],scarf:['Scarves','extra'],belt:['Belts','extra'],jewelry:['Jewelry','extra'],other:['Other','extra']};
+const FIRST={outer:'jacket',layer:'sweater',top:'tee',bottom:'chinos',dress:'dress',shoes:'sneakers',extra:'other'},ORDER=Object.keys(TYPES);
+const TAB=t=>TYPES[t][2]||TYPES[t][1];
+// what a piece is good for, with the words people search by
+const USES={Gym:'gym workout sport training running run athletic exercise yoga fitness lifting',Errands:'errands grocery groceries market shop shopping store supermarket run',Office:'office work meeting business',Everyday:'everyday casual daily weekend friends brunch lunch coffee',Party:'party night evening dinner date club bar drinks',Formal:'formal wedding interview ceremony',Home:'home sleep lounge lounging bed pajamas cozy relax hotel'};
+const BYSTYLE={Sport:['Gym','Errands'],Casual:['Everyday','Errands'],Smart:['Office','Everyday','Party'],Formal:['Office','Party','Formal']};
+const COLORS=['White','Cream','Beige','Brown','Grey','Black','Blue','Navy','Green','Yellow','Orange','Red','Pink','Purple','Multicolor'];
+const STYLES=['Casual','Smart','Formal','Sport'];
+const WARM={1:'Very light',2:'Light',3:'Medium',4:'Warm',5:'Very warm'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const opts=(o,v)=>(Array.isArray(o)?o.map(x=>[x,x]):Object.entries(o)).map(([k,t])=>`<option value="${esc(k)}" ${k==v?'selected':''}>${esc(t)}</option>`).join('');
+const blob=id=>/^[\w-]{4,80}$/.test(id||'')?'/_blob/'+id:'';
+const oops=e=>({rate_limited:'You have reached a usage limit. Try again later.',not_granted:'Claude is not allowed on this page yet. Reload to be asked again, or do this part by hand.',sampling_disabled:'Claude is not available here. You can do this part by hand.',count:'Claude sent back an answer that did not fit. Try again.',quota_exceeded:'Your closet storage is full.',quota_or_state:'Your photo storage is full.',session_expired:'Sign in to Claude again, then retry.'})[e?.code]||'Something went wrong. Nothing was lost, so you can try again.';
+let mode='flat',shots=[],prof={},notes={},looks=[],days={},events=[],trips=[];
+let db=null,assets=null,items=[],cat='all',sort='',rail=false,pieces=[],tagged=false,busy=false;
+
+/* Tags are checked here whether they came from Claude, storage or a form. */
+const own=(o,k)=>typeof k=='string'&&Object.hasOwn(o,k);
+const kind=t=>{const type=own(TYPES,t?.type)?t.type:own(FIRST,t?.cat)?FIRST[t.cat]:'other',u=(Array.isArray(t?.uses)?t.uses:[]).filter(x=>own(USES,x));return{type,cat:TYPES[type][1],uses:u.length?[...new Set(u)]:BYSTYLE[t?.style]||BYSTYLE.Casual}};
+const clean=t=>({name:String(t?.name||'Untitled piece').slice(0,60),...kind(t),color:COLORS.includes(t?.color)?t.color:'Multicolor',style:STYLES.includes(t?.style)?t.style:'Casual',fabric:String(t?.fabric||'').slice(0,60),warmth:Math.min(5,Math.max(1,Math.round(+t?.warmth)||3)),rain:t?.rain===true});
+const form=t=>`<div class="f"><label class="wide">Name<input name="name" maxlength="60" value="${esc(t.name)}"></label><label>Type<select name="type">${Object.entries(TABS).map(([k,n])=>`<optgroup label="${n}">${opts(Object.fromEntries(ORDER.filter(x=>TAB(x)==k).map(x=>[x,TYPES[x][0]])),t.type)}</optgroup>`).join('')}</select></label><label>Color<select name="color">${opts(COLORS,t.color)}</select></label><label>Style<select name="style">${opts(STYLES,t.style)}</select></label><label>Warmth<select name="warmth">${opts(WARM,t.warmth)}</select></label><label>Fabric<input name="fabric" maxlength="60" value="${esc(t.fabric)}"></label><label class="tick"><input name="rain" type="checkbox" ${t.rain?'checked':''}> Fine in rain</label><fieldset class="wide uses"><legend>Good for</legend>${Object.keys(USES).map(u=>`<label><input type="checkbox" name="use" value="${u}" ${t.uses.includes(u)?'checked':''}> ${u}</label>`).join('')}</fieldset></div>`;
+const read=el=>{const g=n=>el.querySelector(`[name=${n}]`);return clean({name:g('name').value.trim(),type:g('type').value,uses:[...el.querySelectorAll('[name=use]:checked')].map(x=>x.value),color:g('color').value,style:g('style').value,warmth:g('warmth').value,fabric:g('fabric').value.trim(),rain:g('rain').checked})};
+
+/* ---------- Search ---------- */
+const words=s=>String(s).toLowerCase().replace(/\bt[- ]shirt/g,'tshirt').replace(/[-'’]/g,'').split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(w=>w=='shorts'||w.length<4||/ss$/.test(w)?w:w.replace(/s$/,''));
+const FILL=new Set(words('a an the to for my in of and with wear wearing clothes clothing outfit outfits stuff something things go going'));
+const terms=q=>words(q).filter(w=>!FILL.has(w)),index=i=>new Set(words([i.name,i.fabric,i.color,i.style,TYPES[i.type][0],TYPES[i.type][3]||'',i.cat=='layer'?'':TABS[TAB(i.type)],...i.uses.map(u=>u+' '+USES[u])].join(' ')));
+const find=q=>{const t=terms(q);return items.filter(i=>t.every(w=>items.some(x=>x.words.has(w))?i.words.has(w):[...i.words].some(x=>x.startsWith(w))))};
+// the use a phrase is about, by most words in common: "grocery run" is Errands, "run" is Gym
+const useOf=q=>{let best='',n=0;const t=terms(q);for(const u in USES){const l=words(USES[u]),k=t.filter(w=>l.includes(w)).length;if(k>n){n=k;best=u}}return best};
+
+/* ---------- Closet ---------- */
+function closet(){
+ const c=$('fcolor').value,s=$('fstyle').value,u=$('fuse').value,own=items.some(i=>TAB(i.type)==cat);if(!own)cat='all';
+ const sorts=ORDER.filter(t=>TAB(t)==cat&&items.some(i=>i.type==t));if(!sorts.includes(sort))sort='';
+ const shown=find($('find').value).filter(i=>(cat=='all'||TAB(i.type)==cat)&&(!sort||i.type==sort)&&(!c||i.color==c)&&(!s||i.style==s)&&(!u||i.uses.includes(u))).sort((a,b)=>ORDER.indexOf(a.type)-ORDER.indexOf(b.type));
+ $('cats').innerHTML=Object.entries({all:'All',...TABS}).filter(([k])=>k=='all'||items.some(i=>TAB(i.type)==k)).map(([k,v])=>`<button data-cat="${k}" aria-pressed="${k==cat}">${v}</button>`).join('');
+ $('sorts').hidden=sorts.length<2;$('sorts').innerHTML=sorts.length<2?'':['',...sorts].map(t=>`<button data-sort="${t}" aria-pressed="${t==sort}">${t?TYPES[t][0]+' '+items.filter(i=>i.type==t).length:'All '+TABS[cat].toLowerCase()}</button>`).join('');
+ $('count').textContent=items.length?`${shown.length} of ${items.length}`:'';
+ $('list').className=rail?'dark-ok':'';
+ $('list').innerHTML=`<div class="${rail?'rail':'grid'}">${shown.map(i=>{const im=`<img src="${blob(i.img)}" alt="" loading="lazy">`;return `<button class="item" data-open="${esc(i.id)}">${rail?im:`<span class="tile">${im}</span>`}<b>${esc(i.name)}</b><span>${esc(i.uses.join(', '))}</span></button>`}).join('')}</div>`;
+ $('list').hidden=!shown.length;
+ $('samples').hidden=!items.some(i=>i.sample);
+ $('state').textContent=shown.length?'':items.length?'Nothing matches. Clear a filter to see more.':'Your closet is empty. Add a photo to start.';
+}
+let ready=false;
+function open(id){
+ const i=items.find(x=>x.id==id);if(!i)return;const d=$('d');
+ d.innerHTML=`<div class="two"><div><div class="tile"><img src="${blob(i.img)}" alt="${esc(i.name)}"></div>${i.crop?'<p class="soft" style="margin-top:8px">Cropped from a photo, so outfits with it are shown laid flat. A picture of it on its own fixes that.</p>':''}<button class="link" id="drep">Replace photo</button></div><div>${form(i)}<p class="err" role="status" id="derr" style="margin:12px 0"></p><div class="row"><button class="btn main" id="dsave">Save</button><button class="btn" id="dclose">Close</button><button class="btn push" id="ddel">Delete</button></div></div></div>`;
+ $('dclose').onclick=()=>d.close();
+ $('drep').onclick=()=>$('rfile').click();
+ $('rfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('derr').textContent='Cutting it out...';try{const src=await load(f),z=split(src),photo={src,cutter:z=='cut'?null:z};let ids=[];if(photo.cutter)ids=photo.cutter.groups.map(g=>[g,g.reduce((a,x)=>a+photo.cutter.list[x-1].n,0)]).sort((a,b)=>b[1]-a[1])[0][0];const c=cut(photo,ids),up=await assets.upload(await toBlob(c,'image/webp',.86));await db.doc('items/'+i.id).update({img:up.id,crop:!z,m:z?goodM(measure(c)):null});await assets.delete(i.img).catch(()=>{});d.close()}catch(x){$('derr').textContent=oops(x)}};
+ $('dsave').onclick=async e=>{e.target.disabled=true;try{await db.doc('items/'+i.id).update(read(d));d.close()}catch(x){$('derr').textContent=oops(x);e.target.disabled=false}};
+ let sure=false;$('ddel').onclick=async e=>{if(!sure){sure=true;e.target.textContent='Delete for good?';return}e.target.disabled=true;try{await remove(i);d.close()}catch(x){$('derr').textContent=oops(x);e.target.disabled=false}};
+ d.showModal();
+}
+async function remove(i){await db.doc('items/'+i.id).delete();if(i.img)await assets?.delete(i.img).catch(()=>{})}
+
+/* ---------- Cutting pieces out of a photo, on this device ---------- */
+// Assumes a plain sheet: fits its color and lighting from the photo's edges, then keeps whatever differs.
+// ponytail: color difference only. Busy backgrounds come back whole; swap in a segmentation model if that is common.
+function split(src){
+ const W=src.width,H=src.height,k=Math.min(1,440/Math.max(W,H)),w=Math.round(W*k),h=Math.round(H*k),n=w*h;
+ const s=new OffscreenCanvas(w,h).getContext('2d',{willReadFrequently:true});s.imageSmoothingQuality='high';s.drawImage(src,0,0,w,h);const p=s.getImageData(0,0,w,h).data;
+ let clear=0;for(let i=3;i<p.length;i+=4)if(p[i]<128)clear++;if(clear>n*.04)return 'cut'; // already cut out
+ const F=[0,1,2].map(()=>new Float32Array(n));for(let i=0;i<n;i++){const r=p[i*4],g=p[i*4+1],b=p[i*4+2];F[0][i]=.3*r+.59*g+.11*b;F[1][i]=r-g;F[2][i]=(r+g)/2-b}
+ const m=Math.max(3,Math.round(Math.min(w,h)*.03)),edge=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x<m||y<m||x>=w-m||y>=h-m)edge.push(y*w+x);
+ const med=F.map(f=>{const a=edge.map(i=>f[i]).sort((a,b)=>a-b);return a[a.length>>1]});
+ let C=med.map(v=>[v,0,0]),keep=edge,rms=0;const at=(c,i)=>c[0]+c[1]*((i%w)/w-.5)+c[2]*(((i/w)|0)/h-.5);
+ for(let t=0;t<4;t++){const lim=t?Math.max(12,3*rms):34;keep=edge.filter(i=>F.every((f,c)=>Math.abs(f[i]-at(C[c],i))<lim));if(keep.length<edge.length*.5)return null;C=F.map(f=>plane(keep,f,w,h));rms=Math.sqrt(keep.reduce((a,i)=>a+(F[0][i]-at(C[0],i))**2,0)/keep.length)}
+ if(rms>16)return null;
+ const D=new Float32Array(n);let M=new Uint8Array(n);
+ for(let i=0;i<n;i++){const bg=at(C[0],i),l=F[0][i]-bg;D[i]=Math.hypot(l*(l<0&&l>-.33*bg?.4:.9),F[1][i]-at(C[1],i),F[2][i]-at(C[2],i))} // a little darker counts less, so soft shadows drop out
+ const ed=edge.map(i=>D[i]).filter(v=>v<40).sort((a,b)=>a-b),T=Math.max(15,3.2*rms,1.35*(ed[ed.length*.96|0]||0)); // creases along the edge raise the bar
+ for(let i=0;i<n;i++)M[i]=D[i]>T?1:0;
+ const grow=(a,v)=>{const o=a.slice();for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(a[i]!=v&&((x&&a[i-1]==v)||(x<w-1&&a[i+1]==v)||(y&&a[i-w]==v)||(y<h-1&&a[i+w]==v)))o[i]=v}return o};
+ M=grow(grow(M,0),1);M=grow(grow(grow(grow(M,1),1),0),0);
+ const holes=label(M,0,w,h);holes.list.forEach((c,j)=>{if(!c.edge&&c.n<n*.004)for(let i=0;i<n;i++)if(holes.L[i]==j+1)M[i]=1});
+ const {L,list}=label(M,1,w,h);const big=list.map((c,j)=>({...c,id:j+1})).filter(c=>c.n>n*.0022);
+ if(!big.length||big.reduce((a,c)=>a+c.n,0)>n*.9)return null;
+ for(const c of big){c.col=[0,0,0];for(let i=0;i<n;i++)if(L[i]==c.id)F.forEach((f,q)=>c.col[q]+=f[i]/c.n)}
+ // Two alike shapes side by side are a pair of shoes.
+ const groups=[],used=new Set();for(const a of big){if(used.has(a))continue;used.add(a);const g=[a.id];const b=big.find(b=>!used.has(b)&&Math.max(a.n,b.n)/Math.min(a.n,b.n)<1.3&&Math.max(a.n,b.n)<n*.06&&Math.max(a.x0,b.x0)-Math.min(a.x1,b.x1)<w*.06&&Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>.6*Math.min(a.y1-a.y0,b.y1-b.y0)&&Math.hypot(...a.col.map((v,q)=>v-b.col[q]))<16);if(b){used.add(b);g.push(b.id)}groups.push(g)}
+ return {L,list,w,h,groups};
+}
+function plane(I,f,w,h){const A=[[0,0,0],[0,0,0],[0,0,0]],B=[0,0,0];for(const i of I){const v=[1,(i%w)/w-.5,((i/w)|0)/h-.5];for(let r=0;r<3;r++){B[r]+=v[r]*f[i];for(let c=0;c<3;c++)A[r][c]+=v[r]*v[c]}}
+ for(let i=0;i<3;i++)for(let r=0;r<3;r++)if(r!=i){const q=A[r][i]/A[i][i];for(let c=0;c<3;c++)A[r][c]-=q*A[i][c];B[r]-=q*B[i]}return B.map((b,i)=>b/A[i][i])}
+function label(M,v,w,h){const L=new Int32Array(w*h),list=[],st=[];for(let s=0;s<L.length;s++){if(M[s]!=v||L[s])continue;const c={n:0,x0:w,y0:h,x1:0,y1:0,edge:false},id=list.push(c);L[s]=id;st.push(s);
+ while(st.length){const i=st.pop(),x=i%w,y=(i/w)|0;c.n++;c.x0=Math.min(c.x0,x);c.x1=Math.max(c.x1,x);c.y0=Math.min(c.y0,y);c.y1=Math.max(c.y1,y);if(!x||!y||x==w-1||y==h-1)c.edge=true;for(const [j,ok] of [[i-1,x],[i+1,x<w-1],[i-w,y],[i+w,y<h-1]])if(ok&&M[j]==v&&!L[j]){L[j]=id;st.push(j)}}}return{L,list}}
+function cut(photo,ids){
+ const {src,cutter:z}=photo,out=document.createElement('canvas'),g=out.getContext('2d');
+ if(!z){const k=Math.min(1,1000/Math.max(src.width,src.height));out.width=src.width*k;out.height=src.height*k;g.drawImage(src,0,0,out.width,out.height);return out}
+ const b=ids.map(i=>z.list[i-1]),x0=Math.max(0,Math.min(...b.map(c=>c.x0))-2),y0=Math.max(0,Math.min(...b.map(c=>c.y0))-2),x1=Math.min(z.w,Math.max(...b.map(c=>c.x1))+3),y1=Math.min(z.h,Math.max(...b.map(c=>c.y1))+3),mw=x1-x0,mh=y1-y0;
+ const mask=new OffscreenCanvas(mw,mh),mc=mask.getContext('2d'),d=mc.createImageData(mw,mh),set=new Set(ids);for(let y=0;y<mh;y++)for(let x=0;x<mw;x++)if(set.has(z.L[(y+y0)*z.w+x+x0]))d.data[(y*mw+x)*4+3]=255;mc.putImageData(d,0,0);
+ const r=src.width/z.w,k=Math.min(1,1000/(Math.max(mw,mh)*r));out.width=Math.round(mw*r*k);out.height=Math.round(mh*r*k);g.imageSmoothingQuality='high';g.drawImage(mask,0,0,out.width,out.height);g.globalCompositeOperation='source-in';g.drawImage(src,x0*r,y0*r,mw*r,mh*r,0,0,out.width,out.height);return out;
+}
+const toBlob=(c,type,q)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no({code:'image'}),type,q));
+const forClaude=c=>{const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d');g.fillStyle='#d8d6d0';g.fillRect(0,0,o.width,o.height);g.drawImage(c,0,0);return toBlob(o,'image/jpeg',.88)};
+
+/* ---------- Add ---------- */
+const load=async f=>{const bm=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,2000/Math.max(bm.width,bm.height)),src=document.createElement('canvas');src.width=Math.round(bm.width*k);src.height=Math.round(bm.height*k);src.getContext('2d').drawImage(bm,0,0,src.width,src.height);bm.close();return src};
+async function take(files){
+ if(mode=='worn')return takeWorn(files);
+ if(busy)return;busy=true;const list=[...files].slice(0,12),bad=[],whole=[];
+ for(const [n,f] of list.entries()){
+  $('msg').textContent=`Cutting out photo ${n+1} of ${list.length}...`;await new Promise(r=>setTimeout(r));
+  try{const src=await load(f),z=split(src),photo={src,cutter:z=='cut'?null:z};if(!z)whole.push(f.name);
+   for(const ids of photo.cutter?.groups||[[]])pieces.push({photo,ids,crop:!z,canvas:cut(photo,ids),on:false})}
+  catch{bad.push(f.name)}
+ }
+ busy=false;tagged=false;$('file').value='';
+ $('msg').textContent=[files.length>12&&'Added the first 12 photos. Do the rest next.',whole.length&&`Kept whole, because the background was not plain enough: ${whole.join(', ')}.`,bad.length&&`Could not open ${bad.join(', ')}. Save as JPEG and try again.`].filter(Boolean).join(' ');work();
+}
+function work(){
+ const el=$('work');$('start').hidden=pieces.length+shots.length>0;steps();if(!pieces.length&&!shots.length){el.innerHTML='';return}
+ if(shots.length&&!tagged)return wornStart(el);
+ if(!tagged){
+  el.innerHTML=`<div class="row"><h2>${pieces.length} ${pieces.length==1?'piece':'pieces'} found</h2><span class="soft">Select two that belong together and join them.</span></div><div class="pieces"></div><div class="row"><button class="btn main" id="tag">Tag with Claude</button><button class="btn" id="join" disabled>Join</button><button class="btn" id="drop1" disabled>Remove</button><button class="btn" id="hand">Tag by hand</button><button class="btn push" id="over">Start over</button></div>`;
+  const box=el.querySelector('.pieces');pieces.forEach((p,n)=>{const l=document.createElement('label');l.className='piece';l.innerHTML=`<input type="checkbox" aria-label="Select piece ${n+1}"><span class="tile"></span>`;l.lastChild.append(p.canvas);const c=l.firstChild;c.checked=p.on;c.onchange=()=>{p.on=c.checked;sync()};box.append(l)});
+  const sync=()=>{const s=pieces.filter(p=>p.on);$('drop1').disabled=!s.length;$('join').disabled=!(s.length>1&&s[0].photo.cutter&&s.every(p=>p.photo==s[0].photo))};sync();
+  $('join').onclick=()=>{const s=pieces.filter(p=>p.on),a=s[0];a.ids=s.flatMap(p=>p.ids);a.canvas=cut(a.photo,a.ids);a.on=false;pieces=pieces.filter(p=>p==a||!s.includes(p));work()};
+  $('drop1').onclick=()=>{pieces=pieces.filter(p=>!p.on);work()};
+  $('over').onclick=()=>{pieces=[];$('msg').textContent='';work()};
+  $('hand').onclick=()=>{pieces.forEach(p=>p.tags=clean({}));tagged=true;$('msg').textContent='';work()};
+  $('tag').onclick=tag;return;
+ }
+ el.innerHTML=`<div class="row"><h2>Check the tags</h2><span class="soft">Fix anything that is off. Outfit picks rely on these.</span></div><div class="review"></div><div class="row"><button class="btn main" id="save">${shots.length?'Save outfit'+(shots.length>1?'s':''):`Save ${pieces.length} to closet`}</button><button class="btn" id="back">Back</button></div>`;
+ const box=el.querySelector('.review');pieces.forEach(p=>{const a=document.createElement('article');a.innerHTML='<div><span class="tile"></span><button class="btn" style="margin-top:8px;width:100%;padding:0 6px">Leave out</button></div><div>'+(p.shot?`<label class="soft">Which piece is this?<select name="match" style="margin:3px 0 14px;color:var(--ink)"><option value="">New piece, add it to the closet</option>${opts(Object.fromEntries(items.map(i=>[i.id,'Already have it: '+i.name])),p.match)}</select></label>`:'')+form(p.tags)+'</div>';a.querySelector('.tile').append(p.canvas);const m=a.querySelector('[name=match]'),f=a.querySelector('.f');f.hidden=!!p.match;a.querySelector('button').onclick=()=>{pieces=pieces.filter(x=>x!=p);if(!pieces.length&&!shots.some(s=>s.ids.length))shots=[];work()};a.oninput=()=>{p.tags=read(a);if(m){p.match=m.value;f.hidden=!!p.match}};box.append(a)});
+ $('back').onclick=()=>{tagged=false;if(shots.length){pieces=[];shots.forEach(s=>s.ids=[])}work()};$('save').onclick=save;
+}
+/* Photos of outfits being worn: Claude finds the pieces, the page crops them. */
+async function takeWorn(files){
+ if(busy)return;busy=true;const bad=[];$('msg').textContent='Opening photos...';
+ for(const f of [...files].slice(0,6)){try{const c=await load(f),k=Math.min(1,1300/Math.max(c.width,c.height)),o=document.createElement('canvas');o.width=Math.round(c.width*k);o.height=Math.round(c.height*k);const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,o.width,o.height);g.drawImage(c,0,0,o.width,o.height);shots.push({canvas:o,occ:'Everyday',ids:[],vibe:''})}catch{bad.push(f.name)}}
+ busy=false;tagged=false;$('file').value='';$('msg').textContent=[files.length>6&&'Added the first 6 photos. Do the rest next.',bad.length&&`Could not open ${bad.join(', ')}. Save as JPEG and try again.`].filter(Boolean).join(' ');work();
+}
+function wornStart(el){
+ el.innerHTML=`<div class="row"><h2>What were these for?</h2><span class="soft">Claude learns each occasion separately.</span></div><div class="shots"></div><div class="row"><button class="btn main" id="find1">Find the clothes</button><button class="link" id="over">Start over</button></div><p class="soft" style="margin-top:14px;max-width:60ch">Claude looks at each photo once. The photos are kept in your private Looks page.</p>`;
+ const box=el.querySelector('.shots');shots.forEach((s,n)=>{const v=document.createElement('div');v.innerHTML=`<select aria-label="Occasion for photo ${n+1}">${opts(OCCN(),s.occ)}</select>`;v.prepend(s.canvas);v.lastChild.onchange=e=>s.occ=e.target.value;box.append(v)});
+ $('over').onclick=()=>{shots=[];$('msg').textContent='';work()};
+ $('find1').onclick=async()=>{if(busy)return;busy=true;document.querySelectorAll('#work button').forEach(b=>b.disabled=true);
+  try{const lim=await limits();if(!lim.images)throw{code:'sampling_disabled'};const list=[...items];
+   for(const [n,s] of shots.entries()){if(s.found)continue;$('msg').textContent=`Claude is looking at photo ${n+1} of ${shots.length}...`;
+    const r=await ask(`This photo shows someone wearing an outfit they own. List the clothes, shoes and accessories on the main person that are clearly visible. Describe only the clothes, never the person.
+Their closet so far:
+${list.map(line).join('\n')||'(empty)'}
+Reply with only JSON: {"vibe": one short sentence on how the outfit is put together (fit, layers, colors), "pieces": [{"match": the closet number if it is very likely the same piece, else null, "box": [left, top, right, bottom] as fractions of the photo from 0 to 1, tight around the piece, ${FIELDS}}]}`,{images:[await toBlob(s.canvas,'image/jpeg',.88)]});
+    if(!Array.isArray(r?.pieces))throw{code:'count'};s.vibe=String(r.vibe||'').slice(0,200);
+    s.found=r.pieces.slice(0,10).map(t=>({shot:s,crop:true,tags:clean(t),match:list[+t.match-1]?.id||'',canvas:crop(s.canvas,t.box)}))}
+   pieces=shots.flatMap(s=>s.found);if(!pieces.length){$('msg').textContent='Claude could not make out any clothes. Try a clearer, full-length photo.';shots=[]}else{tagged=true;$('msg').textContent=''}}
+  catch(e){$('msg').textContent=oops(e)}busy=false;work()};
+}
+function crop(c,b){let [x0,y0,x1,y1]=Array.isArray(b)&&b.length==4?b.map(v=>Math.min(1,Math.max(0,+v||0))):[0,0,1,1];if(x1-x0<.03||y1-y0<.03)[x0,y0,x1,y1]=[0,0,1,1];x0=Math.max(0,x0-.02);y0=Math.max(0,y0-.02);x1=Math.min(1,x1+.02);y1=Math.min(1,y1+.02);const o=document.createElement('canvas');o.width=Math.round((x1-x0)*c.width);o.height=Math.round((y1-y0)*c.height);o.getContext('2d').drawImage(c,-x0*c.width,-y0*c.height);return o}
+const FIELDS=`"name": short plain name like "Forest green crewneck", "type": one of these ids: ${ORDER.map(t=>`${t} (${TYPES[t][0]})`).join(', ')}, "uses": every one that fits from ${JSON.stringify(Object.keys(USES))}, "color": one of ${JSON.stringify(COLORS)} (main color; tell navy from black carefully), "style": one of ${JSON.stringify(STYLES)}, "fabric": best guess in one to three words, or "" if you cannot tell, "warmth": 1 (very light) to 5 (very warm), "rain": true only if it clearly suits rain`;
+const ASK=n=>`You are cataloging someone's own clothes. The ${n} attached image(s) each show one item, or one pair or set, cut out on a plain grey background. The grey is not part of the item.
+Reply with only a JSON array of exactly ${n} object(s), in the same order as the images:
+{${FIELDS}}`;
+async function tag(){
+ if(busy)return;busy=true;const b=$('tag');document.querySelectorAll('#work button').forEach(x=>x.disabled=true);$('msg').textContent='Claude is looking at your clothes. This can take a minute...';
+ try{const lim=await limits();if(!lim.images)throw{code:'sampling_disabled'};
+  const todo=pieces.filter(p=>!p.tags),step=Math.min(8,lim.images.maxCount);
+  for(let i=0;i<todo.length;i+=step){const part=todo.slice(i,i+step),r=await ask(ASK(part.length),{images:await Promise.all(part.map(p=>forClaude(p.canvas)))});if(!Array.isArray(r)||r.length!=part.length)throw{code:'count'};part.forEach((p,j)=>p.tags=clean(r[j]))}
+  tagged=true;$('msg').textContent=''}
+ catch(e){$('msg').textContent=oops(e)}
+ busy=false;work();
+}
+async function save(){
+ if(busy)return;busy=true;document.querySelectorAll('#work button').forEach(x=>x.disabled=true);let done=0;const all=pieces.length;
+ try{if(!db||!assets)throw{};for(const p of [...pieces]){$('msg').textContent=`Saving ${done+1} of ${all}...`;let id=p.match;if(!id){p.img??=(await assets.upload(await toBlob(p.canvas,'image/webp',.86))).id;const d=db.collection('items').doc();await d.set({...p.tags,img:p.img,crop:!!p.crop,...(p.crop?{}:{m:goodM(measure(p.canvas))}),added:Date.now()});id=d.id}p.shot?.ids.push(id);pieces=pieces.filter(x=>x!=p);done++}
+  for(const s of [...shots]){if(s.ids.length){s.img??=(await assets.upload(await toBlob(s.canvas,'image/jpeg',.85))).id;const ids=[...new Set(s.ids)];await db.doc('looks/'+key(ids,s.occ+s.img)).set({ids,occ:s.occ,title:s.occ+' outfit',note:s.vibe,img:s.img,liked:true,worn:[],at:Date.now()});await log(s.occ,`Wore and photographed: ${names(ids)}. ${s.vibe}`)}shots=shots.filter(x=>x!=s)}
+  $('msg').textContent='';tagged=false;cat='all';if(prof.done)location.hash='closet';else $('msg').textContent='Saved. Add more, or go to the next step.'}
+ catch(e){$('msg').textContent=(done?`Saved ${done}. `:'')+oops(e)}
+ busy=false;work();
+}
+
+/* ---------- Asking Claude ---------- */
+const smp=async()=>{const x=await claude.use('sample');if(!x)throw{code:'sampling_disabled'};return x};
+const limits=async()=>(await smp()).limits();
+const ask=async(p,o)=>(await smp()).json(p,o);
+const now=()=>new Date().toLocaleDateString('sv');
+const OCC=()=>[...new Set(['Everyday','Office','Gym','Errands','Party',...(prof.occ||[])])],OCCN=()=>[...OCC(),'Trip'];
+const get=id=>items.find(i=>i.id==id),names=ids=>ids.map(i=>get(i)?.name).filter(Boolean).join(', ');
+const key=(ids,o)=>{let h=5381;for(const c of [...ids].sort().join()+o)h=(h*33^c.charCodeAt(0))>>>0;return 'k'+h.toString(36)};
+const line=(i,n)=>`${n+1}. ${i.name} | ${TYPES[i.type][0]}${{layer:' (warm layer)',outer:' (jacket)'}[i.cat]||''} | ${i.color} | ${i.style} | ${i.fabric||'?'} | warmth ${i.warmth}${i.rain?' | ok in rain':''} | for ${i.uses.join(', ')}`;
+const has=(l,c)=>l.some(i=>i.cat==c),dressed=l=>has(l,'dress')||(has(l,'top')||has(l,'layer'))&&has(l,'bottom');
+const pool=()=>{const own=items.filter(i=>!i.sample);return dressed(own)?own:items}; // samples drop out once your own clothes make an outfit
+const MAX={outer:1,layer:1,top:2,bottom:1,dress:1,shoes:1,extra:2};
+// a hoodie or sweater and a jacket together only when it is properly cold; trips allow it a little sooner
+const cold=(w,trip)=>!!w&&w.lo<=(w.unit=='C'?(trip?8:2):(trip?46:36));
+const tidy=(ids,both=true,keep=[])=>{const n={},out=[],sweat=ids.some(id=>get(id)?.type=='sweatshirt');for(const id of new Set(ids)){const c=get(id)?.cat;if(!c||(!both&&sweat&&(c=='layer'||c=='outer')&&!keep.includes(id))||(n[c]||0)>=MAX[c]||(c=='bottom'&&n.dress)||(c=='dress'&&n.bottom)||(!both&&(c=='layer'&&n.outer||c=='outer'&&n.layer)))continue;n[c]=(n[c]||0)+1;out.push(id)}return out};
+const deg=w=>`${w.lo} to ${w.hi}°${w.unit}`;
+const wtext=w=>w?`${deg(w)}, ${w.text||(w.rain?'rain':'dry')}${w.rain?', rain likely':''}`:'unknown';
+function about(occ){
+ const mine=looks.filter(l=>l.occ==occ),recent=looks.flatMap(l=>l.worn.map(d=>[d,l])).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,8);
+ return [prof.temp&&prof.temp!='About average'&&`They usually feel ${prof.temp.toLowerCase()}.`,prof.days&&`Normal week: ${prof.days}`,prof.dress&&occ=='Office'&&`Dress code at work: ${prof.dress}`,prof.never&&`NEVER suggest: ${prof.never}`,notes.text?.[occ]&&`Notes on how they dress for ${occ}:\n${notes.text[occ]}`,mine.some(l=>l.liked)&&`Outfits they liked for ${occ}: ${mine.filter(l=>l.liked).slice(0,8).map(l=>names(l.ids)).filter(Boolean).join(' / ')}`,recent.length&&`Worn lately: ${recent.map(([d,l])=>d+': '+names(l.ids)).join(' / ')}`].filter(Boolean).join('\n');
+}
+const layers=ok=>`Hoodies and sweaters are a warm layer worn over a top, never the only thing on top. A sweatshirt is the top itself, worn alone, but it is warm. ${ok?'It is cold enough to wear a warm layer and a jacket together.':'Wear at most one of a sweatshirt, a warm layer or a jacket, never two together, and skip all three if it is warm.'}`;
+async function suggest({occ,plan,wx,keep=[],avoid=[]}){
+ const list=pool().concat(keep.map(get).filter(i=>i&&!pool().includes(i)));
+ if(!dressed(list))throw{say:'Add at least a top and bottoms, or a dress, and Claude can put an outfit together.'};
+ const both=cold(wx)||has(keep.map(get),'layer')&&has(keep.map(get),'outer');
+ const r=await ask(`Pick one outfit for this person from their own closet.
+What it is for: ${occ}${plan?`. Today: ${plan}`:''}
+Weather: ${wtext(wx)}
+${about(occ)}
+Closet (number. name | type | color | style | fabric | warmth 1-5 | what it is good for):
+${list.map(line).join('\n')}
+${keep.length?`They already chose numbers ${keep.map(k=>list.findIndex(i=>i.id==k)+1).join(', ')}. Keep those and add what is missing.\n`:''}${avoid.length?`Do not repeat these: ${avoid.join(' / ')}\n`:''}Rules: one top and bottoms, or a dress. ${layers(both)} Shoes if there are any. Extras only if they help. Use pieces that are good for what it is for: gym clothes and running shoes for the gym, never gym clothes for the office or a party. Suit the weather first, then the occasion, then their notes. Avoid what they wore in the last few days.
+Reply with only JSON: {"title": 2 to 4 plain words, "pieces": [{"n": closet number, "why": one short plain sentence to them about why this piece}]}`,{cache:false});
+ const got=(Array.isArray(r?.pieces)?r.pieces:[]).map(p=>[list[+p?.n-1]?.id,String(p?.why||'').slice(0,160)]).filter(p=>p[0]);
+ const ids=tidy([...keep,...got.map(p=>p[0])],both,keep);if(!dressed(ids.map(get)))throw{code:'count'};
+ return{ids,title:String(r.title||occ).slice(0,50),why:Object.fromEntries(got.filter(p=>ids.includes(p[0])))};
+}
+async function weather(place,from,nights){
+ if(!(await limits()).webSearch)throw{code:'nosearch'};const u=prof.unit||'F';
+ // Search terms can leave Claude, so this prompt holds the place and dates only.
+ const r=await ask(`Search the web for the weather in ${place} ${nights?`for ${nights} nights from ${from}. If that is too far ahead for a forecast, use what is typical then`:`today, ${from}`}. Reply with only JSON: {"lo": the low for the whole day in degrees ${u}, "hi": the high for the whole day in degrees ${u}, "rain": true if rain or snow is likely, "text": the sky in 1 to 4 words, "url": the page you used}`,{webSearch:true});
+ const lo=Math.round(r?.lo),hi=Math.round(r?.hi);if(r?.lo==null||r?.hi==null||!isFinite(lo)||!isFinite(hi)||lo>hi||lo<-90||hi>140)throw{code:'nosearch'};
+ return{lo,hi,rain:r.rain===true,text:String(r.text||'').slice(0,40),url:/^https?:\/\//.test(r.url)?String(r.url).slice(0,400):'',unit:u,city:place};
+}
+const say=e=>e?.say||oops(e);
+
+/* ---------- Learning ---------- */
+const log=(occ,text)=>db.collection('events').doc().set({occ,text:String(text).slice(0,400),at:Date.now()});
+const fresh=()=>events.filter(e=>e.at>(notes.at||0));
+let learning=false;
+async function learn(){
+ const ev=fresh().slice(-60),was=notes.at||0;if(learning||!ev.length)return;learning=true;
+ try{const r=await ask(`You keep short notes on how one person dresses, one set per occasion. Update them from what happened.
+Current notes (they may have edited these; keep their wording unless the new events clearly disagree):
+${OCCN().map(o=>`[${o}]\n${notes.text?.[o]||'(none)'}`).join('\n')}
+New events:
+${ev.map(e=>`${e.occ}: ${e.text}`).join('\n')}
+Write only what the events support. One event is a hint, not a rule. At most 6 short lines per occasion, plain words, about clothes only.
+Reply with only JSON: {"notes": {occasion name: "line\\nline"}}, including only occasions that changed.`,{cache:false});
+  if((notes.at||0)!=was)return; // edited meanwhile, so leave it
+  const text={...notes.text};for(const o of OCCN())if(typeof r?.notes?.[o]=='string')text[o]=r.notes[o].slice(0,1200);
+  await db.doc('me/notes').set({text,at:Math.max(...ev.map(e=>e.at))})}finally{learning=false}
+}
+const maybeLearn=()=>{if(fresh().length>=5)learn().catch(()=>{})}; // only after a tap, about every five outfits
+
+/* ---------- Showing an outfit ---------- */
+function flat(ids){
+ const l=ids.map(get).filter(Boolean),of=c=>l.filter(i=>i.cat==c);if(!l.length)return '<div class="board empty"><p>Nothing here yet</p></div>';
+ const cols=(has(l,'outer')||has(l,'layer'))&&(has(l,'top')||has(l,'dress'))?[[...of('outer'),...(has(l,'outer')?[]:of('layer')),...of('bottom')],[...(has(l,'outer')?of('layer'):[]),...of('top'),...of('dress'),...of('shoes'),...of('extra')]]:[[...of('outer'),...of('layer'),...of('top'),...of('dress'),...of('shoes')],[...of('bottom'),...of('extra')]],g={outer:5,layer:5,top:5,bottom:6,dress:8,shoes:2.6,extra:2.4};
+ return `<div class="board">${cols.filter(c=>c.length).map(c=>`<div>${c.map(i=>`<img src="${blob(i.img)}" alt="${esc(i.name)}" style="flex-grow:${g[i.cat]}">`).join('')}</div>`).join('')}</div>`;
+}
+// Where the body of each picture is, as fractions of it. Measured once and saved with the piece.
+const goodM=m=>m&&['a','t','b','l','r','body','sh','waist','mid'].every(k=>Number.isFinite(m[k]))&&m.a>.05&&m.body>.05&&m.waist>.05&&m.b>m.t?m:null;
+function measure(im){
+ const w=160,h=Math.max(1,Math.round(w*im.height/im.width)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,w,h);const d=g.getImageData(0,0,w,h).data;
+ const on=(x,y)=>d[(y*w+x)*4+3]>110,span=y=>{let l=0,r=w-1;while(l<w&&!on(l,y))l++;while(r>l&&!on(r,y))r--;return l<w?[l,r+1]:null},rows=Array.from({length:h},(_,y)=>span(y)),full=rows.filter(Boolean);if(full.length<4)return null;
+ const t=rows.findIndex(Boolean),b=rows.findLastIndex(Boolean),H=b-t,wide=y=>rows[y]?rows[y][1]-rows[y][0]:0;
+ // body width: the solid run through the middle low down, where sleeves hang free of it
+ const run=y=>{let l=w>>1,r=l;while(l>0&&on(l-1,y))l--;while(r<w&&on(r,y))r++;return r-l},low=[];for(let y=t+Math.floor(H*.6);y<t+H*.95;y++)low.push(run(y));low.sort((x,y)=>x-y);const body=low[Math.floor(low.length*.3)]||Math.max(...full.map(x=>x[1]-x[0])); // trousers have a gap in the middle
+ let sh=t;while(sh<b&&wide(sh)<body*.82)sh++;const top=rows[t+Math.round(H*.03)]||full[0],n=v=>Math.round(v*1e3)/1e3;
+ return{a:n(h/w),t:n(t/h),b:n((b+1)/h),l:n(Math.min(...full.map(x=>x[0]))/w),r:n(Math.max(...full.map(x=>x[1]))/w),body:n(body/w),sh:n(sh/h),waist:n((top[1]-top[0])/w),mid:n((top[0]+top[1])/2/w)};
+}
+// Pieces saved before this existed are measured the first time they are needed.
+const tried=new Set();
+function remeasure(i){if(tried.has(i.img))return;tried.add(i.img);const im=new Image;im.onload=()=>{try{const m=goodM(measure(im));if(m)db.doc('items/'+i.id).update({m}).catch(()=>{})}catch{}};im.src=blob(i.img)}
+// An outfit put together as it is worn, in centimeters: tops hang from the shoulders, bottoms from the waist.
+// ponytail: typical sizes per type, not the wearer's own. Add measurements to Profile if that matters.
+const WIDE={jersey:62,shirt:56,blouse:52,sweater:57,sweatshirt:59,hoodie:60,jacket:60,puffer:62,rainjacket:60,blazer:56};
+function wear(ids,A){
+ const l=ids.map(get).filter(Boolean),z=['bottom','shoes','dress','top','layer','outer','extra'],at=i=>z.indexOf(i.cat);if(!l.length||l.some(i=>i.crop))return '';const miss=l.filter(i=>!i.m);if(miss.length){miss.forEach(remeasure);return ''}
+ const open=i=>i.cat=='outer'||i.cat=='layer'&&/\bzip\b/i.test(i.name)&&!/quarter|half/i.test(i.name),inner=has(l,'top')||has(l,'dress'),WA=47;let floor=WA+98,n=0,x0=1e3,x1=-1e3,y0=1e3,y1=-1e3;
+ const put=l.sort((a,b)=>at(a)-at(b)).map(i=>{const m=i.m;let w,x,y,h,clip=0;const o=open(i)&&inner,c=WIDE[i.type]||54;
+  if(i.cat=='bottom'){w=41/m.waist;h=w*m.a;x=-m.mid*w;y=WA-m.t*h;floor=y+m.b*h+(TAB(i.type)=='pants'?-5:16)}
+  else if(i.cat=='dress'){h=108/(m.b-m.t);w=h/m.a;x=-w/2;y=-6-m.t*h;if(!has(l,'bottom'))floor=y+m.b*h+(i.type=='dress'?10:-5)}
+  else if(i.cat=='shoes'){w=36/(m.r-m.l);h=w*m.a;x=-(m.l+m.r)/2*w;y=floor-m.t*h}
+  else if(i.cat=='extra'){h=28/Math.max(m.b-m.t,(m.r-m.l)/m.a);w=h/m.a;x=40-m.l*w;y=64+31*n++-m.t*h}
+  else{w=c/m.body;h=w*m.a;x=-w/2;y=-m.sh*h;if(l.some(j=>at(j)>at(i)&&/layer|outer/.test(j.cat)))clip=Math.max(0,50-(c/2-5)/w*100)} // sleeves go inside the layer above
+  x0=Math.min(x0,x+(clip?clip/100:m.l)*w-(o?5:0));x1=Math.max(x1,x+(clip?1-clip/100:m.r)*w+(o?5:0));y0=Math.min(y0,y+m.t*h);y1=Math.max(y1,y+m.b*h);return{i,w,x,y,h,clip,o}});
+ const s=Math.min(.9/(x1-x0),.92*A/Math.max(y1-y0,120)),pc=v=>(v*100).toFixed(2)+'%';
+ return put.map(p=>(p.o?[-1,1]:[0]).map(d=>`<span style="left:${pc(.5+(p.x-(x0+x1)/2)*s)};top:${pc(.5+(p.y-(y0+y1)/2)*s/A)};width:${pc(p.w*s)};aspect-ratio:1/${p.i.m.a}${d?`;transform-origin:50% ${pc(-p.y/p.h)};transform:rotate(${-d*5.7}deg)`:''}"><img src="${blob(p.i.img)}" alt="${d>0?'':esc(p.i.name)}"${d||p.clip?` style="clip-path:inset(0 ${d<0?50:p.clip}% 0 ${d>0?50:p.clip}%)"`:''}></span>`).join('')).join('');
+}
+const board=ids=>{const h=wear(ids,1.08);return h?`<div class="board worn">${h}</div>`:flat(ids)};
+let worn=true;
+function show(el,ids){
+ const h=wear(ids,1.25),cropped=ids.map(get).filter(i=>i?.crop);
+ el.innerHTML=(h?`<div class="chips" style="margin-top:0" role="group" aria-label="View"><button data-v="1" aria-pressed="${worn}">As worn</button><button data-v="0" aria-pressed="${!worn}">Laid flat</button></div>`:'')+(h&&worn?`<div class="board worn big">${h}</div>`:flat(ids))+(cropped.length?`<p class="soft" style="margin-top:8px">Laid flat, because this picture is a crop: ${esc(cropped.map(i=>i.name).join(', '))}.</p>`:'');
+ el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{worn=b.dataset.v=='1';show(el,ids)});
+}
+function chooser(title,list,cb,none){
+ const d=$('d');d.innerHTML=`<div class="row" style="margin-bottom:18px"><h2>${esc(title)}</h2><button class="btn push" id="cx">Close</button></div>${list.length?`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${list.map(i=>`<button class="item" data-c="${esc(i.id)}"><span class="tile"><img src="${blob(i.img)}" alt=""></span><b>${esc(i.name)}</b></button>`).join('')}</div>`:'<p class="soft">Nothing else of this type in your closet.</p>'}${none?'<button class="btn" id="cn" style="margin-top:18px">Leave it out</button>':''}`;
+ $('cx').onclick=()=>d.close();if(none)$('cn').onclick=()=>{d.close();cb(null)};d.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{d.close();cb(b.dataset.c)});d.showModal();
+}
+async function putLook(p,occ,patch){const id=key(p.ids,occ),old=looks.find(l=>l.id==id);const v={ids:p.ids,occ,title:p.title||occ+' look',note:old?.note||'',img:old?.img||'',liked:old?.liked||false,worn:old?.worn||[],at:old?.at||Date.now(),...patch};await db.doc('looks/'+id).set(v)}
+const lookOf=(p,occ)=>looks.find(l=>l.id==key(p.ids,occ));
+
+/* ---------- Today ---------- */
+let occ='Everyday',asked='';
+const chips=()=>[...new Set([...OCC(),...Object.keys(day().picks||{}),...(asked?[asked]:[])])];
+$('tfind').onsubmit=e=>{e.preventDefault();$('tq').blur();const q=$('tq').value.replace(/[^\p{L}\p{N} ,&'-]/gu,' ').replace(/\s+/g,' ').trim();if(!q)return;const u=useOf(q),l=u?words(USES[u]):[];
+ occ=chips().find(o=>o.toLowerCase()==q.toLowerCase())||(['Gym','Office','Errands'].includes(u)&&terms(q).every(w=>l.includes(w))?u:q);asked=occ;$('tq').value='';$('tmsg').textContent='';today()};
+// pieces that suit what was asked, found on this device without asking Claude
+function matches(){
+ const u=useOf(occ),l=(u?items.filter(i=>i.uses.includes(u)):find(occ)).sort((a,b)=>ORDER.indexOf(a.type)-ORDER.indexOf(b.type)),by=Object.keys(TABS).map(t=>l.filter(i=>TAB(i.type)==t)),some=[];
+ for(let n=0;some.length<Math.min(12,l.length);n++)for(const b of by)if(b[n]&&some.length<12)some.push(b[n]); // a few of each kind
+ return l.length?`<div class="row"><h2>${l.length} ${l.length==1?'piece':'pieces'} for ${esc(occ)}</h2><button class="link push" data-all>See all in Closet</button></div><div class="grid" style="margin-top:14px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:18px 10px">${some.map(i=>`<button class="item" data-open="${esc(i.id)}"><span class="tile"><img src="${blob(i.img)}" alt="" loading="lazy"></span><b style="font-size:14px">${esc(i.name)}</b></button>`).join('')}</div>`:`<div class="board empty"><p>${items.length?`Nothing in your closet is marked for ${esc(occ)}. Claude can still pick an outfit for it.`:'Your outfit shows up here'}</p></div>`;
+}
+const day=()=>days[now()]||{},setDay=async p=>{const id=now(),v={...day(),...p};days[id]=v;await db.doc('days/'+id).set(v)};
+const wxNow=()=>{const w=day().wx;return w&&(w.hand||w.city==prof.city&&w.unit==(prof.unit||'F'))?w:null};
+function today(){
+ if(!chips().includes(occ))occ='Everyday';
+ $('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+ $('occ').innerHTML=chips().map(o=>`<button data-occ="${esc(o)}" aria-pressed="${o==occ}">${esc(o)}</button>`).join('')+'<button data-go="trip">Pack for a trip</button>';
+ $('occ').querySelectorAll('[data-occ]').forEach(b=>b.onclick=()=>{occ=b.dataset.occ;$('tmsg').textContent='';today()});
+ const w=wxNow(),p=day().picks?.[occ],ids=(p?.ids||[]).filter(get);
+ $('wx').innerHTML=`<span>${w?esc((w.hand?'':w.city+': ')+wtext(w)):prof.city?`Claude checks the weather in ${esc(prof.city)} when it picks.`:'No city set, so the weather is unknown.'}</span>${w||prof.city?'':'<button class="btn" data-go="profile">Set your city</button>'}${w?.url?`<a class="soft" href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">Source</a>`:''}<button class="link" id="wxe">${w?'Change':'Enter weather'}</button>`;
+ $('wxe').onclick=wxEdit;
+ $('tsplit').classList.toggle('ask',!ids.length);
+ if(!ids.length){$('tboard').innerHTML=matches();$('tmatch').innerHTML='';$('tinfo').innerHTML=`<button class="btn main" id="tgo" style="margin-top:16px">Pick my outfit</button>${items.length&&pool().some(i=>i.sample)?'<p class="soft" style="margin-top:14px">This uses the sample clothes until you add your own.</p>':''}`;$('tgo').onclick=()=>doPick();lock();return}
+ $('tmatch').innerHTML=`<div style="margin-top:44px">${matches()}</div>`;show($('tboard'),ids);const l=lookOf({ids},occ),wornT=l?.worn.includes(now());
+ $('tinfo').innerHTML=`<h2 style="margin-top:20px">${esc(p.title)}</h2><ul class="why">${ids.map(id=>`<li><b>${esc(get(id).name)}</b><span>${esc(p.why?.[id]||'Your choice')}</span><button class="link" data-swap="${esc(id)}" aria-label="Swap ${esc(get(id).name)}">Swap</button></li>`).join('')}</ul><div class="row"><button class="btn main" id="twear" aria-pressed="${!!wornT}">${wornT?'Wearing it':'Wear this'}</button><button class="btn" id="tlike" aria-pressed="${!!l?.liked}">${l?.liked?'Liked':'Like'}</button><button class="btn" id="tother">Another</button><button class="link" id="tedit">Edit in Build</button></div>`;
+ const P={ids,title:p.title},run=f=>async()=>{if(busy)return;try{await f()}catch(e){$('tmsg').textContent=say(e)}};
+ $('twear').onclick=run(async()=>{await putLook(P,occ,{worn:wornT?l.worn.filter(d=>d!=now()):[...(l?.worn||[]),now()]});if(!wornT){await log(occ,`Wore ${names(ids)} (${wtext(wxNow())})`);maybeLearn()}});
+ $('tlike').onclick=run(async()=>{await putLook(P,occ,{liked:!l?.liked});if(!l?.liked){await log(occ,`Liked ${names(ids)}`);maybeLearn()}});
+ $('tother').onclick=()=>doPick(true);$('tedit').onclick=()=>{sketch=[...ids];bocc=occ;location.hash='build'};
+ $('tinfo').querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>{const old=get(b.dataset.swap);chooser('Swap '+old.name,items.filter(i=>i.cat==old.cat&&!ids.includes(i.id)).sort((a,b)=>(b.type==old.type)-(a.type==old.type)),id=>run(async()=>{const n=ids.map(x=>x==old.id?id:x).filter(Boolean),c=day();await setDay({picks:{...c.picks,[occ]:{...p,ids:n}}});today();await log(occ,id?`Swapped ${old.name} for ${get(id).name}`:`Left out ${old.name}`)})(),true)});
+ lock();
+}
+const lock=()=>document.querySelectorAll('#tinfo button').forEach(b=>b.disabled=busy);
+async function doPick(other){
+ if(busy)return;busy=true;lock();const o=occ,cur=day().picks?.[o],m=$('tmsg');let note='';
+ try{if(!wxNow()&&prof.city){m.textContent='Checking the weather...';try{await setDay({wx:await weather(prof.city,now())})}catch(e){if(['not_granted','rate_limited','sampling_disabled','session_expired'].includes(e?.code))throw e;note='The weather could not be looked up, so this pick ignores it. You can enter it yourself.'}}
+  m.textContent='Claude is going through your closet...';const tried=[...(cur?.tried||[]),...(other&&cur?[names(cur.ids)]:[])].slice(-6);
+  const p=await suggest({occ:o,plan:$('plan').value.trim(),wx:wxNow(),avoid:tried});await setDay({picks:{...day().picks,[o]:{...p,tried}}});
+  if(other&&cur)log(o,`Passed on ${names(cur.ids)}`).catch(()=>{});m.textContent=note}
+ catch(e){m.textContent=say(e)}busy=false;today();
+}
+function wxEdit(){
+ const w=wxNow()||{},u=prof.unit||'F',d=$('d');d.innerHTML=`<h2>Today's weather</h2><div class="form"><label>Low, °${u}<input id="wl" type="number" value="${esc(w.lo??'')}"></label><label>High, °${u}<input id="wh" type="number" value="${esc(w.hi??'')}"></label><label class="wide" style="display:flex;gap:10px;align-items:center"><input id="wr" type="checkbox" style="width:22px;height:22px;margin:0" ${w.rain?'checked':''}> Rain or snow</label></div><p class="err" id="we" role="status"></p><div class="row"><button class="btn main" id="ws">Save</button><button class="btn" id="wc">Cancel</button></div>`;
+ $('wc').onclick=()=>d.close();$('ws').onclick=async()=>{const a=$('wl').value,b=$('wh').value;if(a===''||b===''||+a>+b)return $('we').textContent='Enter a low and a high.';try{await setDay({wx:{lo:Math.round(a),hi:Math.round(b),rain:$('wr').checked,text:'',url:'',unit:u,city:prof.city||'',hand:true}});d.close();today()}catch(e){$('we').textContent=oops(e)}};d.showModal();
+}
+
+/* ---------- Build ---------- */
+let sketch=[],bocc='Everyday';
+function build(){
+ sketch=sketch.filter(get);if(!OCCN().includes(bocc))bocc='Everyday';$('bocc').innerHTML=opts(OCCN(),bocc);show($('bboard'),sketch);
+ const box=$('bpick'),pos=Object.fromEntries([...box.querySelectorAll('.strip')].map(x=>[x.dataset.s,x.scrollLeft]));
+ box.innerHTML=items.length?Object.entries(TABS).filter(([c])=>items.some(i=>TAB(i.type)==c)).map(([c,n])=>`<p class="lab">${n}</p><div class="strip" data-s="${c}">${items.filter(i=>TAB(i.type)==c).sort((a,b)=>ORDER.indexOf(a.type)-ORDER.indexOf(b.type)).map(i=>`<button data-b="${esc(i.id)}" aria-pressed="${sketch.includes(i.id)}" aria-label="${esc(i.name)}"><span class="tile"><img src="${blob(i.img)}" alt="" loading="lazy"></span></button>`).join('')}</div>`).join(''):'<p class="soft" style="margin-top:16px">Your closet is empty. Add some clothes first.</p>';
+ box.querySelectorAll('.strip').forEach(x=>x.scrollLeft=pos[x.dataset.s]||0);
+ box.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const id=b.dataset.b,c=get(id).cat;if(sketch.includes(id))sketch=sketch.filter(x=>x!=id);else{const same=sketch.filter(x=>get(x).cat==c);if(same.length>=MAX[c])sketch=sketch.filter(x=>x!=same[0]);if(c=='dress')sketch=sketch.filter(x=>get(x).cat!='bottom');if(c=='bottom')sketch=sketch.filter(x=>get(x).cat!='dress');sketch.push(id)}$('bmsg').textContent='';build()});
+ for(const i of ['bsave','bwear','bclear'])$(i).disabled=busy||!sketch.length;$('bfill').disabled=busy||!items.length;
+}
+$('bocc').onchange=e=>bocc=e.target.value;$('bclear').onclick=()=>{sketch=[];$('bmsg').textContent='';build()};
+$('bfill').onclick=async()=>{if(busy)return;busy=true;$('bmsg').textContent='Claude is finishing the outfit...';build();try{const p=await suggest({occ:bocc,wx:wxNow(),keep:sketch});sketch=p.ids;$('bmsg').textContent=''}catch(e){$('bmsg').textContent=say(e)}busy=false;build()};
+$('bsave').onclick=async()=>{try{await putLook({ids:[...sketch]},bocc,{liked:true});await log(bocc,`Built and saved ${names(sketch)}`);$('bmsg').textContent='Saved to Looks.'}catch(e){$('bmsg').textContent=oops(e)}};
+$('bwear').onclick=async()=>{try{const P={ids:[...sketch]},w=lookOf(P,bocc)?.worn||[];if(!w.includes(now())){await putLook(P,bocc,{worn:[...w,now()]});await log(bocc,`Built and wore ${names(sketch)} (${wtext(wxNow())})`)}$('bmsg').textContent='Logged as worn today.';maybeLearn()}catch(e){$('bmsg').textContent=oops(e)}};
+
+/* ---------- Looks ---------- */
+const nice=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}),lastW=l=>[...l.worn].sort().at(-1)||'';
+const lookPic=l=>l.img?`<img class="pic" src="${blob(l.img)}" alt="Photo of this outfit" loading="lazy">`:board(l.ids),lookSub=l=>[l.occ,lastW(l)?'worn '+nice(lastW(l)):l.liked?'saved':''].filter(Boolean).join(', ');
+function looksPage(){
+ const l=looks.filter(x=>(x.liked||x.worn.length)&&(x.img||x.ids.some(get))).sort((a,b)=>(lastW(b)||'').localeCompare(lastW(a)||'')||b.at-a.at),el=$('llist');
+ if(!l.length){el.innerHTML='<p style="margin:16px 0">Every outfit you wear, like, save in Build or photograph is kept here, so you can wear it again.</p><button class="btn" data-go="today">Go to Today</button>';return}
+ const c=l[0];el.innerHTML=`<p class="soft" style="margin-top:10px">Outfits you wore, liked or saved. Open one to wear it again or change it.</p><div class="cover"><button data-look="${esc(c.id)}" aria-label="Open ${esc(c.title)}">${lookPic(c)}</button><div><p class="soft">${esc(lookSub(c))}</p><h2>${esc(c.title)}</h2><p class="soft">${esc(c.note||names(c.ids))}</p></div></div><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${l.slice(1).map(x=>`<button class="item" data-look="${esc(x.id)}">${lookPic(x)}<b>${esc(x.title)}</b><span>${esc(lookSub(x))}</span></button>`).join('')}</div>`;
+ el.querySelectorAll('[data-look]').forEach(b=>b.onclick=()=>openLook(b.dataset.look));
+}
+function openLook(id){
+ const l=looks.find(x=>x.id==id),d=$('d');if(!l)return;const ids=l.ids.filter(get);
+ d.innerHTML=`<div class="two"><div>${lookPic(l)}</div><div><h2>${esc(l.title)}</h2><p class="soft" style="margin:6px 0">${esc(lookSub(l))}</p>${l.note?`<p>${esc(l.note)}</p>`:''}<ul class="why">${ids.map(i=>`<li><b>${esc(get(i).name)}</b></li>`).join('')||'<li>These pieces are no longer in your closet.</li>'}</ul><p class="err" id="le" role="status"></p><div class="row"><button class="btn main" id="lb" ${ids.length?'':'disabled'}>Open in Build</button><button class="btn" id="lc">Close</button><button class="btn push" id="ld">Delete</button></div></div></div>`;
+ $('lc').onclick=()=>d.close();$('lb').onclick=()=>{sketch=tidy(ids);bocc=l.occ;d.close();location.hash='build'};let sure=false;
+ $('ld').onclick=async e=>{if(!sure){sure=true;e.target.textContent='Delete for good?';return}try{await db.doc('looks/'+l.id).delete();if(l.img)await assets?.delete(l.img).catch(()=>{});d.close()}catch(x){$('le').textContent=oops(x)}};d.showModal();
+}
+
+/* ---------- My style ---------- */
+const PF=['city','unit','days','dress','temp','never'],pf=n=>$('pform').querySelector(`[name=${n}]`);
+const setProf=async p=>{prof={...prof,...p};await db.doc('me/profile').set(prof)};
+const readProf=()=>Object.fromEntries(PF.map(n=>[n,pf(n).value.trim()]));
+$('pform').onchange=async()=>{try{await setProf(readProf());$('smsg').textContent='Saved.'}catch(e){$('smsg').textContent=oops(e)}};
+const typing=id=>$(id).contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName); // never redraw a field in use
+function profile(){
+ if(typing('profile'))return;const err=e=>$('smsg').textContent=oops(e),el=$('pmore');
+ for(const n of PF)if(prof[n])pf(n).value=prof[n];$('sh').textContent=prof.done?'Profile':'About your days';
+ if(!prof.done){el.innerHTML='';return}
+ el.innerHTML=`<h2 style="margin-top:26px">Occasions</h2><p class="soft" style="margin-top:6px">Everyday, Office, Gym, Errands, Party and Trip are always there. You can also search for anything on Today. Add your own.</p><div class="chips">${(prof.occ||[]).map(o=>`<button data-ox="${esc(o)}">Remove ${esc(o)}</button>`).join('')}</div><div class="row"><input id="on" maxlength="24" placeholder="Wedding, date night" aria-label="New occasion" style="flex:0 1 260px"><button class="btn" id="oa">Add occasion</button></div><h2 style="margin-top:34px">Setup</h2><p class="soft" style="margin-top:6px;max-width:60ch">Go through the welcome steps again, including how to add photos. Nothing you saved is lost.</p><button class="btn" id="again" style="margin-top:10px">Run setup again</button>`;
+ $('oa').onclick=()=>{const v=$('on').value.trim();$('on').blur();if(v&&!OCCN().some(o=>o.toLowerCase()==v.toLowerCase()))setProf({occ:[...(prof.occ||[]),v]}).then(profile,err)};
+ el.querySelectorAll('[data-ox]').forEach(b=>b.onclick=()=>setProf({occ:prof.occ.filter(o=>o!=b.dataset.ox)}).then(profile,err));
+ $('again').onclick=()=>setProf({done:false,step:0}).then(()=>{addPage.done=false;$('smsg').textContent='';route();$('how').open=true;scrollTo(0,0)},err);
+}
+function style(){
+ if(typing('style'))return;const el=$('snotes'),f=fresh().length,err=e=>$('nmsg').textContent=oops(e);
+ el.innerHTML=`<div class="row" style="margin-top:14px"><h2>What Claude has learned</h2><button class="btn push" id="ln" ${f&&!learning?'':'disabled'}>Update notes</button></div><p class="soft" style="margin-top:6px;max-width:60ch">${f?`${f} new ${f==1?'thing':'things'} since the last update.`:'Nothing new since the last update.'} Notes update by themselves after about five outfits you wear or like. Edit or delete anything.</p><div class="form">${OCCN().map(o=>`<label>${esc(o)}<textarea data-n="${esc(o)}" maxlength="1200" placeholder="Nothing yet">${esc(notes.text?.[o]||'')}</textarea></label>`).join('')}</div><button class="link" data-go="profile">City, dress code and other answers are in Profile</button>`;
+ $('ln').onclick=async e=>{e.target.disabled=true;e.target.textContent='Updating...';try{await learn()}catch(x){err(x)}style()};
+ el.querySelectorAll('[data-n]').forEach(t=>t.onchange=()=>db.doc('me/notes').set({text:{...notes.text,[t.dataset.n]:t.value.trim()},at:notes.at||0,edited:Date.now()}).then(()=>$('nmsg').textContent='Saved.',err));
+}
+
+/* ---------- Trips ---------- */
+const PARTS={Day:['Daytime','casual, comfortable and easy to walk in'],Evening:['Evenings out','a step up from the day for dinner or going out, changing at least the top or the shoes'],Hotel:['Hotel and sleep','soft and loose, such as a t-shirt with shorts or sweatpants, no shoes'],Gym:['Gym','gym clothes with running shoes'],Formal:['Something formal','the dressiest they have']};
+let parts=['Day','Evening','Hotel'];
+const partChips=()=>{$('tfor').innerHTML=Object.entries(PARTS).map(([k,v])=>`<button data-p="${k}" aria-pressed="${parts.includes(k)}">${v[0]}</button>`).join('');$('tfor').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;parts=Object.keys(PARTS).filter(x=>x==k?!parts.includes(k):parts.includes(x));partChips()})};partChips();
+$('pack').onclick=async()=>{
+ const place=$('tplace').value.trim(),from=$('tfrom').value||now(),n=Math.min(30,Math.max(1,Math.round(+$('tn').value)||1)),m=$('rmsg');if(!place)return m.textContent='Say where you are going.';if(!parts.length)return m.textContent='Choose at least one kind of outfit.';if(busy)return;busy=true;$('pack').disabled=true;
+ try{const list=pool();if(!dressed(list))throw{say:'Add at least a top and bottoms, or a dress, first.'};let wx=null;m.textContent='Checking the weather there...';try{wx=await weather(place,from,n)}catch(e){if(['not_granted','rate_limited','sampling_disabled','session_expired'].includes(e?.code))throw e}
+  m.textContent='Claude is packing...';const nd=Math.min(n+1,7),daily=parts.filter(k=>k=='Day'||k=='Evening'),once=parts.filter(k=>!daily.includes(k));const r=await ask(`Pack for a trip from this person's own closet: ${place}, ${n} nights from ${from}. Plans: ${$('tplan').value.trim()||'not said'}.
+Weather there: ${wtext(wx)}
+${about('Trip')}
+Closet:
+${list.map(line).join('\n')}
+Outfits wanted: ${parts.map(k=>`"${k}" (${PARTS[k][1]})`).join('; ')}.
+${daily.length?`Give each of the ${nd} days ${daily.map(k=>`one "${k}" outfit`).join(' and ')}. `:''}${once.length?`Then give one outfit each for ${once.map(k=>`"${k}"`).join(', ')}, once for the whole trip. `:''}Choose few pieces that mix well across days and repeat them. Pack mostly casual clothes unless the plans say otherwise, with a real change for evenings.
+Rules: one top and bottoms, or a dress. ${layers(cold(wx,1))}
+Reply with only JSON: {"pack": [closet numbers], "outfits": [{"label": 2 to 5 words on that day, "when": one of ${JSON.stringify(parts)}, "pieces": [closet numbers]}], "also": [up to 8 short things to bring that are not in the closet, such as sleepwear, socks or swimwear], "tip": one short plain sentence}`,{cache:false});
+  const ids=a=>[...new Set((Array.isArray(a)?a:[]).map(x=>list[+x-1]?.id).filter(Boolean))],days=(Array.isArray(r?.outfits)?r.outfits:[]).slice(0,18).map(d=>({label:String(d?.label||'').slice(0,50),when:own(PARTS,d?.when)?d.when:'',ids:tidy(ids(d?.pieces),cold(wx,1))})).filter(d=>d.ids.length),pack=[...new Set([...ids(r?.pack),...days.flatMap(d=>d.ids)])];if(!pack.length)throw{code:'count'};
+  await db.collection('trips').doc().set({place,from,n,pack,days,also:(Array.isArray(r.also)?r.also:[]).slice(0,8).map(x=>String(x).slice(0,40)),tip:String(r.tip||'').slice(0,200),wx,packed:{},at:Date.now()});m.textContent=wx?'':'The weather could not be looked up, so check it before you go.'}
+ catch(e){m.textContent=say(e)}busy=false;$('pack').disabled=false;
+};
+function tripPage(){
+ if(!$('tfrom').value)$('tfrom').value=now();
+ $('trips').innerHTML=trips.map(t=>`<div style="border-top:1px solid var(--line);margin-top:34px;padding-top:22px"><div class="row"><h2>${esc(t.place)}</h2><span class="soft">${esc(nice(t.from)+', '+t.n+(t.n==1?' night':' nights')+(t.wx?', '+wtext(t.wx):''))}</span><button class="link push" data-td="${esc(t.id)}">Delete</button></div>${t.tip?`<p style="margin-top:8px">${esc(t.tip)}</p>`:''}<p class="lab">Pack ${t.pack.length} pieces</p><div class="pieces" style="margin:8px 0;grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${t.pack.filter(get).map(i=>`<label class="piece"><input type="checkbox" data-t="${esc(t.id)}" data-i="${esc(i)}" ${t.packed?.[i]?'checked':''}><span class="tile"><img src="${blob(get(i).img)}" alt=""></span>${esc(get(i).name)}</label>`).join('')}</div>${t.also.length?`<p style="margin-top:14px"><b style="font-weight:500">Also bring</b> ${esc(t.also.join(', '))}</p>`:''}<div class="grid" style="margin-top:20px">${t.days.map(d=>`<div>${board(d.ids)}<p style="margin-top:8px">${d.when?`<b style="font-weight:500">${PARTS[d.when][0]}</b><br>`:''}<span class="soft">${esc(d.label)}</span></p></div>`).join('')}</div></div>`).join('');
+ const err=e=>$('rmsg').textContent=oops(e);
+ $('trips').querySelectorAll('[data-i]').forEach(c=>c.onchange=()=>{const t=trips.find(x=>x.id==c.dataset.t);t.packed={...t.packed,[c.dataset.i]:c.checked};db.doc('trips/'+t.id).update({packed:t.packed}).catch(err)});
+ $('trips').querySelectorAll('[data-td]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Delete this trip?';return}db.doc('trips/'+b.dataset.td).delete().catch(err)});
+}
+
+/* ---------- First visit ---------- */
+const WEL=['hello','add','profile'];
+const step=()=>Math.min(2,Math.max(0,+prof.step||0));
+function steps(){const w=loaded&&!prof.done;$('steps').hidden=!w;$('nav').hidden=$('addbtn').hidden=$('probtn').hidden=w;document.body.classList.toggle('nav',!w);if(!w)return;const n=step(),own=items.some(i=>!i.sample);$('sback').hidden=!n;$('sn').textContent=n?`Step ${n} of 2`:'';$('snext').textContent=n==0?'Get started':n==2?'Finish':n==1&&!own?'Skip for now':'Next';$('snext').disabled=busy||n==1&&pieces.length+shots.length>0}
+async function go(n){try{if(step()==2)Object.assign(prof,readProf());await setProf(n>2?{done:true,step:2}:{step:n});location.hash=n>2?'today':WEL[n];route();scrollTo(0,0)}catch(e){$('sn').textContent=oops(e)}}
+$('snext').onclick=()=>go(step()+1);$('sback').onclick=()=>go(step()-1);
+function addPage(){
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode==mode));
+ const f=mode=='flat';$('dt').textContent=f?'Clothes laid out':'Outfits you wore';$('dp').textContent=f?'Use a plain sheet that contrasts with the clothes, with a hand\'s width between pieces.':'Head to toe works best. Crop out other people first.';
+ $('howsteps').innerHTML=(f?['Put down a plain sheet near a window. White clothes need a darker sheet.','Lay out 4 to 6 pieces with a hand\'s width between them. Nothing touching.','Stand above them and take one photo.']:['Pick photos where most of the outfit shows. Mirror selfies are fine.','Say what each outfit was for, such as Office or Party.','Claude finds each piece and checks if you already have it.']).concat(['Tap Choose photos. On an iPhone or iPad, pick Photo Library, select several and tap Add. On a computer, choose files or drag them in.',f?'Check the cut-outs, let Claude write the tags, and save.':'Check the list and save. The outfit goes to Looks, and new pieces go to your closet.']).map(x=>`<li>${x}</li>`).join('');
+ if(!addPage.done&&loaded&&ready){addPage.done=true;$('how').open=!items.some(i=>!i.sample)}
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;$('msg').textContent='';addPage()});
+
+/* ---------- Wiring ---------- */
+let loaded=false;
+const PAGES={hello:()=>{},today,closet,build,looks:looksPage,style,profile,add:addPage,trip:tripPage};
+function route(){let h=location.hash.slice(1);if(!(h in PAGES)||h=='hello')h='today';if(loaded&&!prof.done)h=WEL[step()];if(!loaded||!ready)h='wait';
+ for(const p of ['wait',...Object.keys(PAGES)])$(p).hidden=p!=h;document.querySelectorAll('[data-go]').forEach(b=>b.dataset.go==h?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));steps();PAGES[h]?.()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go)location.hash=b.dataset.go;else if(b.dataset.cat){cat=b.dataset.cat;sort='';closet()}else if('sort' in b.dataset){sort=b.dataset.sort;closet()}else if('all' in b.dataset){cat='all';const u=useOf(occ);$('fcolor').value=$('fstyle').value='';$('fuse').value=u;$('find').value=u?'':occ;location.hash='closet'}else if(b.dataset.open)open(b.dataset.open)});
+$('view').onclick=()=>{rail=!rail;if(rail&&cat=='all')cat=items.some(i=>i.cat=='top')?'top':'all';$('view').textContent=rail?'Show as a grid':'Show on a rail';$('view').setAttribute('aria-pressed',rail);closet()};
+$('fcolor').innerHTML='<option value="">Any color</option>'+opts(COLORS);$('fstyle').innerHTML='<option value="">Any style</option>'+opts(STYLES);
+$('fuse').innerHTML='<option value="">Good for anything</option>'+opts(Object.keys(USES));
+for(const i of ['find','fuse','fcolor','fstyle'])$(i).addEventListener('input',closet);
+let sureW=false;$('wipe').onclick=async()=>{if(!sureW){sureW=true;$('wipe').textContent='Remove all samples?';return}$('wipe').disabled=true;try{for(const i of items.filter(i=>i.sample))await remove(i)}catch(e){$('state').textContent=oops(e)}$('wipe').disabled=false;sureW=false;$('wipe').textContent='Remove samples'};
+$('choose').onclick=()=>$('file').click();$('file').onchange=e=>take(e.target.files);
+for(const t of ['dragover','dragleave','drop'])$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.toggle('over',t=='dragover');if(t=='drop')take([...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')))});
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
+(async()=>{
+ const slow=setTimeout(()=>$('wmsg').textContent='Your closet is taking a while to open. Check your connection.',10000);
+ const fail=()=>{clearTimeout(slow);if(!loaded||!ready)$('wmsg').textContent='Your closet cannot be opened here. Open this page on claude.ai while signed in.'};
+ const str=v=>typeof v=='string'?v:'',arr=v=>Array.isArray(v)?v.filter(x=>typeof x=='string'):[];
+ try{if(!window.claude)return fail();[db,assets]=await Promise.all([claude.use('db'),claude.use('assets')]);if(!db)return fail();
+  const need=new Set(['items','me','days','looks']); // nothing is editable until the saved copies have arrived, so an old one cannot overwrite them
+  const watch=(c,f)=>db.collection(c).onSnapshot(s=>{f(s.docs.map(d=>({...d.data(),id:d.id})));if(!s.metadata.fromCache&&need.delete(c)&&!need.size){loaded=ready=true;clearTimeout(slow)}route()},fail);
+  watch('items',l=>{items=l.map(v=>({...clean(v),words:index(clean(v)),id:v.id,img:v.img,sample:v.sample===true,crop:v.crop===true,m:goodM(v.m),added:+v.added||0})).sort((a,b)=>b.added-a.added)});
+  watch('me',l=>{const g=id=>l.find(x=>x.id==id);const {id,...p}=g('profile')||{};prof={...p,occ:arr(p.occ)};notes=g('notes')||{}});
+  watch('looks',l=>looks=l.map(v=>({...v,ids:arr(v.ids),worn:arr(v.worn),occ:str(v.occ),title:str(v.title),note:str(v.note),at:+v.at||0})));
+  watch('days',l=>days=Object.fromEntries(l.map(({id,...v})=>[id,v])));
+  watch('events',l=>events=l.map(v=>({occ:str(v.occ),text:str(v.text),at:+v.at||0})).sort((a,b)=>a.at-b.at)); // ponytail: loads all history, trim when it reaches thousands
+  watch('trips',l=>trips=l.map(v=>({...v,pack:arr(v.pack),also:arr(v.also),days:(v.days||[]).map(d=>({label:str(d.label),when:own(PARTS,d.when)?d.when:'',ids:arr(d.ids)}))})).sort((a,b)=>b.at-a.at));
+ }catch{fail()}
+})();
+}
+</script>
+</body>
+</html>
