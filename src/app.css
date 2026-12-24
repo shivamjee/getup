@@ -267,6 +267,7 @@ button.set:active { background: var(--color-background-muted); }
 .hello p { max-width: 34ch; font-size: 16px; line-height: 24px; }
 .welcome { display: grid; grid-template-rows: minmax(0, 1fr) auto; font: 400 16px/24px var(--font-family-body); color: var(--ink); background: var(--room); }
 .welcome > :first-child { overflow: hidden auto; min-width: 0; width: 100%; }
+.welcome > .page { grid-auto-rows: max-content; } /* or the last answers are cut off on a phone */
 .welcome > .actions { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
 
 /* ---------- iPad and wider: the outfit keeps the wall, the details sit beside it ---------- */

@@ -9,15 +9,17 @@ import { ALWAYS, now, occasions, saveNotes, saveProfile, state, useStore, type P
 import { COLORS } from '../lib/tags.ts';
 import { Icon, IconButton, Letters, Sheet, useNav, useTry } from './bits.tsx';
 
-type Field = 'city' | 'days' | 'dress' | 'never';
+type Field = 'city' | 'looks' | 'style' | 'days' | 'dress' | 'never';
 const FIELDS: Record<Field, { name: string; hint: string; why: string; long?: boolean }> = {
   city: { name: 'City', hint: 'Seattle', why: 'Claude looks up its weather before picking an outfit' },
-  days: { name: 'A normal week', hint: 'Office three days, school run, gym', why: 'Helps Claude guess how dressed up you need to be', long: true },
+  looks: { name: 'Looks and build', hint: 'Olive skin, dark hair, 5 ft 6, slim', why: 'Helps Claude choose colors and lengths that suit you. Only Claude sees it, when it picks or packs.', long: true },
+  style: { name: 'Style you like', hint: 'Relaxed fit, earth tones, silver jewelry', why: 'Fit, colors and anything you love wearing', long: true },
+  days: { name: 'A normal week', hint: 'Office three days, walk to work, gym', why: 'Helps Claude guess how dressed up you need to be', long: true },
   dress: { name: 'Dress code at work', hint: 'Smart casual, no jeans on Mondays', why: 'Used for Office outfits' },
   never: { name: 'Never suggest', hint: 'Shorts, anything orange', why: 'Claude leaves these out every time', long: true },
 };
 
-/** The questions about someone's days. Also the last step of setup. */
+/** The questions about someone and their days. Also the last step of setup. */
 export function Answers() {
   const { prof } = useStore(), tryTo = useTry(), [edit, setEdit] = useState<Field | ''>(''), [shown, setShown] = useState<Field>('city'), [v, setV] = useState('');
   const save = (p: Partial<Profile>) => tryTo(() => saveProfile(p)), f = FIELDS[shown];
@@ -54,7 +56,7 @@ export function You() {
         </> : <><h2>Your colors show up here</h2><p>Add clothes to see what your closet is made of</p><Button label="Add clothes" onClick={() => go('add')} /></>}
       </section>
 
-      <h2>Your days</h2><Answers />
+      <h2>About you</h2><Answers />
 
       <h2>Occasions</h2>
       <div className="group">

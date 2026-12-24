@@ -10,7 +10,7 @@ export type Pick = { ids: string[]; title: string; why: Record<string, string>; 
 export type Day = { wx?: Weather; picks?: Record<string, Pick> };
 export type Look = { id: string; ids: string[]; occ: string; title: string; note: string; img: string; liked: boolean; worn: string[]; at: number };
 export type Trip = { id: string; place: string; from: string; n: number; pack: string[]; days: { label: string; when: string; ids: string[] }[]; also: string[]; tip: string; wx: Weather | null; packed: Record<string, boolean>; at: number };
-export type Profile = { city?: string; unit?: string; days?: string; dress?: string; temp?: string; never?: string; occ: string[]; done?: boolean; step?: number };
+export type Profile = { city?: string; unit?: string; looks?: string; style?: string; days?: string; dress?: string; temp?: string; never?: string; occ: string[]; done?: boolean; step?: number };
 export type Notes = { text?: Record<string, string>; at?: number; edited?: number };
 export type State = { status: 'loading' | 'slow' | 'ready' | 'failed'; items: Item[]; prof: Profile; notes: Notes; looks: Look[]; days: Record<string, Day>; events: { occ: string; text: string; at: number }[]; trips: Trip[] };
 

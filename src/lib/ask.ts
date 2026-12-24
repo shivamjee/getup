@@ -24,6 +24,7 @@ const layers = (ok: boolean) => `Hoodies and sweaters are a warm layer worn over
 function about(occ: string) {
   const { prof, notes, looks } = state(), mine = looks.filter(l => l.occ === occ && l.liked), recent = looks.flatMap(l => l.worn.map(d => [d, l.ids] as const)).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 8);
   return [
+    prof.looks && `How they look: ${prof.looks}. Use this only to choose colors, lengths and proportions that suit them. Never mention their body, skin or background in your answer.`, prof.style && `Style they like: ${prof.style}`,
     prof.temp && prof.temp !== 'About average' && `They usually feel ${prof.temp.toLowerCase()}.`, prof.days && `Normal week: ${prof.days}`, prof.dress && occ === 'Office' && `Dress code at work: ${prof.dress}`, prof.never && `NEVER suggest: ${prof.never}`,
     notes.text?.[occ] && `Notes on how they dress for ${occ}:\n${notes.text[occ]}`, mine.length && `Outfits they liked for ${occ}: ${mine.slice(0, 8).map(l => names(l.ids)).filter(Boolean).join(' / ')}`,
     recent.length && `Worn lately: ${recent.map(([d, ids]) => d + ': ' + names(ids)).join(' / ')}`,
@@ -40,7 +41,7 @@ Weather: ${wtext(wx)}
 ${about(occ)}
 Closet (number. name | type | color | style | fabric | warmth 1-5 | what it is good for):
 ${list.map(line).join('\n')}
-${keep.length ? `They already chose numbers ${keep.map(k => list.findIndex(i => i.id === k) + 1).join(', ')}. Keep those and add what is missing.\n` : ''}${avoid.length ? `Do not repeat these: ${avoid.join(' / ')}\n` : ''}Rules: one top and bottoms, or a dress. ${layers(both)} Shoes if there are any. Extras only if they help. Use pieces that are good for what it is for: gym clothes and running shoes for the gym, never gym clothes for the office or a party. Suit the weather first, by what it feels like, then the occasion, then their notes.${windy(wx) ? ' It is windy, so choose an outside piece that blocks wind, such as nylon or leather, over an open knit.' : ''} Avoid what they wore in the last few days.
+${keep.length ? `They already chose numbers ${keep.map(k => list.findIndex(i => i.id === k) + 1).join(', ')}. Keep those and add what is missing.\n` : ''}${avoid.length ? `Do not repeat these: ${avoid.join(' / ')}\n` : ''}Rules: one top and bottoms, or a dress. ${layers(both)} Shoes if there are any. Extras only if they help. Use pieces that are good for what it is for: gym clothes and running shoes for the gym, never gym clothes for the office or a party. Suit the weather first, by what it feels like, then the occasion, then the style they like and their notes.${windy(wx) ? ' It is windy, so choose an outside piece that blocks wind, such as nylon or leather, over an open knit.' : ''} Avoid what they wore in the last few days.
 Reply with only JSON: {"title": 2 to 4 plain words, "pieces": [{"n": closet number, "why": one short plain sentence to them about why this piece}]}`, { cache: false });
   const got = (Array.isArray(r?.pieces) ? r.pieces : []).map((p: any) => [list[+p?.n - 1]?.id, String(p?.why || '').slice(0, 160)]).filter((p: any) => p[0]) as [string, string][];
   const ids = tidy([...keep, ...got.map(p => p[0])], get, both, keep);

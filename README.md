@@ -61,6 +61,7 @@ Keep your originals. Only use photos of yourself, or of an adult who has agreed 
 
 - Your copy is yours. Your photos, tags and notes are stored with that page in your Claude account, not in this folder.
 - Do not share your page's link. Share this folder instead, so each person gets an empty closet of their own.
+- What you write about your looks and style goes to Claude only when it picks or packs for you, never into a web search. Both are optional.
 - To get the weather, Claude searches the web for your city. For a trip, it searches for the place and dates.
 - Deleting the page deletes the photos in it.
 
