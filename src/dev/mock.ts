@@ -14,7 +14,7 @@ const ITEMS: Record<string, any> = Object.fromEntries([
   it('Tan tote', 'bag', 'bag-b98a55', 'Brown', ['Everyday', 'Office', 'Errands'], 1, 'Leather'), it('Red scarf', 'scarf', 'scarf-b23a34', 'Red', ['Everyday'], 4, 'Wool'),
 ].map((v, n) => ['i' + n, { ...v, added: 1000 - n }]));
 const id = (name: string) => Object.keys(ITEMS).find(k => ITEMS[k].name === name)!;
-const wx: Weather = { lo: 52, hi: 63, rain: false, text: 'Partly cloudy', url: 'https://www.weather.gov/', unit: 'F', city: 'Portland' };
+const wx: Weather = { lo: 52, hi: 63, feel: 50, feelHi: 63, wind: 8, rain: false, text: 'Partly cloudy', url: 'https://www.weather.gov/', unit: 'F', city: 'Portland' };
 const look = (occ: string, title: string, n: string[], more = {}) => ({ ids: n.map(id), occ, title, note: '', img: '', liked: true, worn: [], at: Date.now(), ...more });
 const DATA: Record<string, Record<string, any>> = q.has('new') ? { items: {}, me: {}, looks: {}, days: {}, events: {}, trips: {} } : {
   items: ITEMS,
@@ -42,7 +42,7 @@ const pickFrom = (p: string, re: RegExp, skip = '') => { const l = [...p.matchAl
 async function json(p: string, o: any = {}) {
   await wait(900); (window as any).prompts = [...((window as any).prompts || []), p];
   if ((window as any).failAsk) throw { code: 'rate_limited' };
-  if (p.startsWith('Search the web')) return wx;
+  if (p.startsWith('Search the web')) return { ...wx, feelLo: wx.feel };
   if (p.startsWith('Pick one outfit')) { const kept = (p.match(/chose numbers ([\d, ]+)/)?.[1] || '').split(', ').filter(Boolean); return { title: 'Clean and easy', pieces: [...kept, pickFrom(p, /^(Button|Polo|T-shirt)/), pickFrom(p, /^(Jeans|Chinos|Dress pants)/), pickFrom(p, /^(Loafers|Sneakers)/)].filter(Boolean).map(n => ({ n, why: 'Works with the rest and the weather' })) }; }
   if (p.startsWith('You keep short notes')) return { notes: { Everyday: 'Likes soft knits over a tee' } };
   if (p.startsWith('You are cataloging')) return o.images.map((_: Blob, n: number) => ({ name: 'New piece ' + (n + 1), type: ['tee', 'jeans', 'sneakers'][n % 3], uses: ['Everyday'], color: 'Blue', style: 'Casual', fabric: 'Cotton', warmth: 2 }));

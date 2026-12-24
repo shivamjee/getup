@@ -3,7 +3,8 @@ import { useSyncExternalStore } from 'react';
 import { clean, index, own, type Item } from './tags.ts';
 import { goodFit, measure } from './photo.ts';
 
-export type Weather = { lo: number; hi: number; rain: boolean; text: string; url: string; unit: string; city: string; hand?: boolean };
+/** `feel` and `feelHi` are what the low and high feel like. `wind` is in mph with F, km/h with C, and missing on weather saved before wind was looked up. */
+export type Weather = { lo: number; hi: number; feel?: number | null; feelHi?: number | null; wind?: number | null; rain: boolean; text: string; url: string; unit: string; city: string; hand?: boolean };
 /** `from` is what Claude first chose, kept so wearing it can note what was changed. */
 export type Pick = { ids: string[]; title: string; why: Record<string, string>; tried?: string[]; from?: string[] };
 export type Day = { wx?: Weather; picks?: Record<string, Pick> };

@@ -1,1 +1,15 @@
-{"0": "Looks, trips and figures", "1": "Outfit building and Today", "2": "App shell, You and learning", "3": "Adding and cutting photos", "4": "Sample closet for development", "5": "Asking Claude", "6": "Saved data", "8": "Closet, search and tags", "9": "Drawn sample clothes", "11": "Figure types"}
+{
+  "0": "Looks, trips and figures",
+  "1": "Outfit building and Today",
+  "2": "App shell, You and learning",
+  "3": "Adding and cutting photos",
+  "4": "Sample closet for development",
+  "5": "Asking Claude",
+  "6": "Saved data",
+  "7": "Today.tsx",
+  "8": "Closet, search and tags",
+  "9": "Drawn sample clothes",
+  "10": "App.tsx",
+  "11": "Figure types",
+  "12": "ask.test.ts"
+}

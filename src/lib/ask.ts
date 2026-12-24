@@ -12,9 +12,13 @@ const STOP = ['not_granted', 'rate_limited', 'sampling_disabled', 'session_expir
 const line = (i: Item, n: number) => `${n + 1}. ${i.name} | ${TYPES[i.type][0]}${({ layer: ' (warm layer)', outer: ' (jacket)' } as Record<string, string>)[i.cat] || ''} | ${i.color} | ${i.style} | ${i.fabric || '?'} | warmth ${i.warmth}${i.rain ? ' | ok in rain' : ''} | for ${i.uses.join(', ')}`;
 /** Samples drop out once the person's own clothes make an outfit. */
 export const pool = () => { const l = state().items, mine = l.filter(i => !i.sample); return dressed(mine) ? mine : l; };
-/** A warm layer and a jacket together only when it is properly cold. Trips allow it a little sooner. */
-export const cold = (w: Weather | null, trip = false) => !!w && w.lo <= (w.unit === 'C' ? (trip ? 8 : 2) : trip ? 46 : 36);
-export const wtext = (w: Weather | null) => (w ? `${w.lo} to ${w.hi}°${w.unit}, ${w.text || (w.rain ? 'rain' : 'dry')}${w.rain && !/rain/i.test(w.text) ? ', rain likely' : ''}` : 'unknown');
+/** A warm layer and a jacket together only when it properly feels cold. Trips allow it a little sooner. */
+export const cold = (w: Weather | null, trip = false) => !!w && (w.feel ?? w.lo) <= (w.unit === 'C' ? (trip ? 8 : 2) : trip ? 46 : 36);
+export const speed = (unit: string) => (unit === 'C' ? 'km/h' : 'mph');
+export const windy = (w: Weather | null) => !!w && (w.wind ?? 0) >= (w.unit === 'C' ? 30 : 19);
+/** What it feels like, when that is far enough from the real temperature to matter: the cold end first, then the hot end. */
+export const feels = (w: Weather) => { const far = w.unit === 'C' ? 3 : 5; return w.feel != null && Math.abs(w.feel - w.lo) >= far ? w.feel : w.feelHi != null && w.feelHi - w.hi >= far ? w.feelHi : null; };
+export const wtext = (w: Weather | null) => (w ? `${w.lo} to ${w.hi}°${w.unit}, ${w.feel != null ? `feels like ${w.feel}${w.feelHi != null ? ` to ${w.feelHi}` : ''}°${w.unit}, ` : ''}${w.wind != null ? `wind ${w.wind} ${speed(w.unit)}, ` : ''}${w.text || (w.rain ? 'rain' : 'dry')}${w.rain && w.text && !/rain/i.test(w.text) ? ', rain likely' : ''}` : 'unknown');
 const layers = (ok: boolean) => `Hoodies and sweaters are a warm layer worn over a top, never the only thing on top. A sweatshirt is the top itself, worn alone, but it is warm. ${ok ? 'It is cold enough to wear a warm layer and a jacket together.' : 'Wear at most one of a sweatshirt, a warm layer or a jacket, never two together, and skip all three if it is warm.'}`;
 
 function about(occ: string) {
@@ -36,7 +40,7 @@ Weather: ${wtext(wx)}
 ${about(occ)}
 Closet (number. name | type | color | style | fabric | warmth 1-5 | what it is good for):
 ${list.map(line).join('\n')}
-${keep.length ? `They already chose numbers ${keep.map(k => list.findIndex(i => i.id === k) + 1).join(', ')}. Keep those and add what is missing.\n` : ''}${avoid.length ? `Do not repeat these: ${avoid.join(' / ')}\n` : ''}Rules: one top and bottoms, or a dress. ${layers(both)} Shoes if there are any. Extras only if they help. Use pieces that are good for what it is for: gym clothes and running shoes for the gym, never gym clothes for the office or a party. Suit the weather first, then the occasion, then their notes. Avoid what they wore in the last few days.
+${keep.length ? `They already chose numbers ${keep.map(k => list.findIndex(i => i.id === k) + 1).join(', ')}. Keep those and add what is missing.\n` : ''}${avoid.length ? `Do not repeat these: ${avoid.join(' / ')}\n` : ''}Rules: one top and bottoms, or a dress. ${layers(both)} Shoes if there are any. Extras only if they help. Use pieces that are good for what it is for: gym clothes and running shoes for the gym, never gym clothes for the office or a party. Suit the weather first, by what it feels like, then the occasion, then their notes.${windy(wx) ? ' It is windy, so choose an outside piece that blocks wind, such as nylon or leather, over an open knit.' : ''} Avoid what they wore in the last few days.
 Reply with only JSON: {"title": 2 to 4 plain words, "pieces": [{"n": closet number, "why": one short plain sentence to them about why this piece}]}`, { cache: false });
   const got = (Array.isArray(r?.pieces) ? r.pieces : []).map((p: any) => [list[+p?.n - 1]?.id, String(p?.why || '').slice(0, 160)]).filter((p: any) => p[0]) as [string, string][];
   const ids = tidy([...keep, ...got.map(p => p[0])], get, both, keep);
@@ -48,10 +52,12 @@ export async function weather(place: string, from: string, nights?: number): Pro
   if (!(await limits()).webSearch) throw { code: 'nosearch' };
   const u = state().prof.unit || 'F';
   // Search terms can leave Claude, so this prompt holds the place and dates only.
-  const r = await ask(`Search the web for the weather in ${place} ${nights ? `for ${nights} nights from ${from}. If that is too far ahead for a forecast, use what is typical then` : `today, ${from}`}. Reply with only JSON: {"lo": the low for the whole day in degrees ${u}, "hi": the high for the whole day in degrees ${u}, "rain": true if rain or snow is likely, "text": the sky in 1 to 4 words, "url": the page you used}`, { webSearch: true });
+  const r = await ask(`Search the web for the weather in ${place} ${nights ? `for ${nights} nights from ${from}. If that is too far ahead for a forecast, use what is typical then` : `today, ${from}`}. Reply with only JSON: {"lo": the low for the whole day in degrees ${u}, "hi": the high for the whole day in degrees ${u}, "feelLo" and "feelHi": what that low and high feel like with wind and humidity, in the same degrees, "wind": the strongest steady wind of the day in ${speed(u)}, not gusts, "rain": true if rain or snow is likely, "text": the sky in 1 to 4 words, "url": the page you used}. Use null for a number you cannot find`, { webSearch: true });
   const lo = Math.round(r?.lo), hi = Math.round(r?.hi);
   if (r?.lo == null || r?.hi == null || !isFinite(lo) || !isFinite(hi) || lo > hi || lo < -90 || hi > 140) throw { code: 'nosearch' };
-  return { lo, hi, rain: r.rain === true, text: String(r.text || '').slice(0, 40), url: /^https?:\/\//.test(r.url) ? String(r.url).slice(0, 400) : '', unit: u, city: place };
+  // A feels-like far from the real temperature, or an impossible wind, is a misreading: leave it out.
+  const near = (v: unknown, t: number) => (typeof v === 'number' && Math.abs(v - t) <= (u === 'C' ? 25 : 45) ? Math.round(v) : null), wind = typeof r.wind === 'number' && r.wind >= 0 && r.wind <= 250 ? Math.round(r.wind) : null;
+  return { lo, hi, feel: near(r.feelLo, lo), feelHi: near(r.feelHi, hi), wind, rain: r.rain === true, text: String(r.text || '').slice(0, 40), url: /^https?:\/\//.test(r.url) ? String(r.url).slice(0, 400) : '', unit: u, city: place };
 }
 /** The weather, or null when it cannot be looked up. Limits and permissions still stop the whole thing. */
 export const tryWeather = (...a: Parameters<typeof weather>) => weather(...a).catch(e => { if (STOP.includes(e?.code)) throw e; return null; });

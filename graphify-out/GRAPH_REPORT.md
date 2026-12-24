@@ -1,15 +1,16 @@
-# Graph Report - .  (2026-12-23)
+# Graph Report - getup  (2026-12-23)
 
 ## Corpus Check
-- cluster-only mode — file stats not available
+- 25 files · ~24,282 words
+- Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 260 nodes · 856 edges · 10 communities
+- 266 nodes · 872 edges · 13 communities
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 32 edges (avg confidence: 0.66)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5c6673ac`
+- Built from commit: `066715c0`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,12 +22,14 @@
 - Sample closet for development
 - Asking Claude
 - Saved data
+- Today.tsx
 - Closet, search and tags
 - Drawn sample clothes
+- App.tsx
 - Figure types
 
 ## God Nodes (most connected - your core abstractions)
-1. `Today()` - 25 edges
+1. `Today()` - 27 edges
 2. `Add()` - 21 edges
 3. `useStore()` - 20 edges
 4. `get()` - 19 edges
@@ -35,7 +38,7 @@
 7. `pack()` - 15 edges
 8. `occasions()` - 14 edges
 9. `clean()` - 14 edges
-10. `App()` - 13 edges
+10. `suggest()` - 13 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `mount()` --indirect_call--> `now()`  [INFERRED]
@@ -46,49 +49,57 @@
   src/lib/ask.ts → src/lib/store.ts
 - `pack()` --indirect_call--> `get()`  [INFERRED]
   src/lib/ask.ts → src/lib/store.ts
-- `App()` --indirect_call--> `get()`  [INFERRED]
-  src/ui/App.tsx → src/lib/store.ts
+- `hang()` --indirect_call--> `clip()`  [INFERRED]
+  src/lib/outfit.ts → src/ui/Today.tsx
 
 ## Import Cycles
 - None detected.
 
-## Communities (10 total, 0 thin omitted)
+## Communities (13 total, 0 thin omitted)
 
 ### Community 0 - "Looks, trips and figures"
-Cohesion: 0.13
-Nodes (31): PILES, Hung, all(), blob(), checkPacked(), dropLook(), dropTrip(), get() (+23 more)
+Cohesion: 0.14
+Nodes (26): PILES, all(), blob(), checkPacked(), dropLook(), dropTrip(), nice(), Trip (+18 more)
 
 ### Community 1 - "Outfit building and Today"
-Cohesion: 0.12
-Nodes (41): choices(), FRAME, Get, hang(), has(), MAX, put(), slotAt() (+33 more)
+Cohesion: 0.16
+Nodes (28): choices(), FRAME, Get, hang(), has(), Hung, put(), slotAt() (+20 more)
 
 ### Community 2 - "App shell, You and learning"
-Cohesion: 0.12
-Nodes (33): fresh(), learn(), maybeLearn(), ALWAYS, occasions(), onSaveError(), oops(), Profile (+25 more)
+Cohesion: 0.18
+Nodes (20): fresh(), learn(), maybeLearn(), ALWAYS, Profile, saveNotes(), saveProfile(), State (+12 more)
 
 ### Community 3 - "Adding and cutting photos"
-Cohesion: 0.16
-Nodes (22): biggest(), Blob8, canvas(), crop(), cut(), Cutter, flatten(), goodFit() (+14 more)
+Cohesion: 0.17
+Nodes (23): tag(), Blob8, canvas(), crop(), cut(), Cutter, flatten(), goodFit() (+15 more)
 
 ### Community 4 - "Sample closet for development"
 Cohesion: 0.10
 Nodes (22): assets, db, doc(), id(), it(), ITEMS, json(), listeners (+14 more)
 
 ### Community 5 - "Asking Claude"
-Cohesion: 0.20
-Nodes (25): about(), ask(), cold(), findWorn(), layers(), limits(), line(), needImages() (+17 more)
+Cohesion: 0.21
+Nodes (23): about(), ask(), cold(), findWorn(), layers(), limits(), line(), needImages() (+15 more)
 
 ### Community 6 - "Saved data"
-Cohesion: 0.10
-Nodes (19): arr(), connect(), Day, editItem(), failed(), flush(), Look, Notes (+11 more)
+Cohesion: 0.13
+Nodes (19): mk(), arr(), connect(), Day, editItem(), failed(), flush(), Look (+11 more)
+
+### Community 7 - "Today.tsx"
+Cohesion: 0.21
+Nodes (22): feels(), MAX, dropPick(), key(), log(), lookOf(), now(), occasions() (+14 more)
 
 ### Community 8 - "Closet, search and tags"
 Cohesion: 0.16
-Nodes (21): dropItem(), dropPhoto(), byKind(), BYSTYLE, COLORS, FILL, find(), FIRST (+13 more)
+Nodes (19): biggest(), dropItem(), dropPhoto(), byKind(), BYSTYLE, FILL, find(), FIRST (+11 more)
 
 ### Community 9 - "Drawn sample clothes"
 Cohesion: 0.27
 Nodes (8): added, draw(), folds(), line(), mix(), S, samplePhotos(), SHAPES
+
+### Community 10 - "App.tsx"
+Cohesion: 0.14
+Nodes (15): onSaveError(), oops(), Guard, Lit(), marked(), theme, App(), kept() (+7 more)
 
 ### Community 11 - "Figure types"
 Cohesion: 0.50
@@ -101,9 +112,9 @@ Nodes (3): */figures/case.js, */figures/kernel.js, */figures/rail.js
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `get()` connect `Looks, trips and figures` to `Outfit building and Today`, `App shell, You and learning`, `Asking Claude`, `Saved data`, `Closet, search and tags`?**
+- **Why does `get()` connect `Outfit building and Today` to `Looks, trips and figures`, `App shell, You and learning`, `Asking Claude`, `Saved data`, `Today.tsx`, `Closet, search and tags`, `App.tsx`?**
   _High betweenness centrality (0.014) - this node is a cross-community bridge._
-- **Why does `clean()` connect `Asking Claude` to `Outfit building and Today`, `App shell, You and learning`, `Adding and cutting photos`, `Saved data`, `Closet, search and tags`?**
+- **Why does `clean()` connect `Saved data` to `Outfit building and Today`, `App shell, You and learning`, `Adding and cutting photos`, `Asking Claude`, `Closet, search and tags`?**
   _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `Today()` (e.g. with `pool()` and `get()`) actually correct?**
   _`Today()` has 2 INFERRED edges - model-reasoned connections that need verification._
@@ -112,6 +123,6 @@ _Questions this graph is uniquely positioned to answer:_
 - **What connects `q`, `ITEMS`, `wx` to the rest of the system?**
   _40 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Looks, trips and figures` be split into smaller, more focused modules?**
-  _Cohesion score 0.12660028449502134 - nodes in this community are weakly interconnected._
-- **Should `Outfit building and Today` be split into smaller, more focused modules?**
-  _Cohesion score 0.11627906976744186 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.13911290322580644 - nodes in this community are weakly interconnected._
+- **Should `Sample closet for development` be split into smaller, more focused modules?**
+  _Cohesion score 0.10333333333333333 - nodes in this community are weakly interconnected._

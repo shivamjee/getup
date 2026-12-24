@@ -4,7 +4,7 @@ import { DateInput } from '@astryxdesign/core/DateInput';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { Check, ChevronDown, Plus } from 'lucide-react';
-import { pack } from '../lib/ask.ts';
+import { feels, pack } from '../lib/ask.ts';
 import { PARTS, all, checkPacked, dropTrip, get, nice, now, useStore, type Trip } from '../lib/store.ts';
 import { Chip, DeleteButton, Empty, Icon, Letters, Sheet, Thumb, ViewSwitch, useNav, useTry } from './bits.tsx';
 import { Figure } from './Figure.tsx';
@@ -27,7 +27,7 @@ function Bag({ t, open, toggle }: { t: Trip; open: boolean; toggle: () => void }
   return (
     <article className="bag" data-open={open}>
       <button type="button" className="bag-head" aria-expanded={open} onClick={toggle}>
-        <span><b>{t.place}</b><small>{[nice(t.from), t.n === 1 ? '1 night' : `${t.n} nights`, t.wx && `${t.wx.lo}–${t.wx.hi}°${t.wx.rain ? ', rain likely' : ''}`].filter(Boolean).join(', ')}</small></span><Icon of={ChevronDown} />
+        <span><b>{t.place}</b><small>{[nice(t.from), t.n === 1 ? '1 night' : `${t.n} nights`, t.wx && `${t.wx.lo}–${t.wx.hi}°${feels(t.wx) != null ? `, feels like ${feels(t.wx)}°` : ''}${t.wx.rain ? ', rain likely' : ''}`].filter(Boolean).join(', ')}</small></span><Icon of={ChevronDown} />
       </button>
       {open && <>
         <div className="packed"><p><Letters mode="slot" text={`${done} of ${l.length}`} /> packed</p><div className="measure" role="progressbar" aria-label="Packed" aria-valuemin={0} aria-valuemax={l.length} aria-valuenow={done}><i style={{ transform: `scaleX(${l.length ? done / l.length : 0})` }} /></div></div>

@@ -4,9 +4,9 @@ import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Switch } from '@astryxdesign/core/Switch';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useToast } from '@astryxdesign/core/Toast';
-import { ChevronRight, CloudRain, CloudSun, Heart, Search, X } from 'lucide-react';
+import { ChevronRight, CloudRain, CloudSun, Heart, Search, Wind, X } from 'lucide-react';
 import { MAX, SLOTS, put, starter } from '../lib/outfit.ts';
-import { maybeLearn, pool, suggest, tryWeather, wtext } from '../lib/ask.ts';
+import { feels, maybeLearn, pool, speed, suggest, tryWeather, windy, wtext } from '../lib/ask.ts';
 import { all, dropPick, get, log, lookOf, names, now, occasions, oops, putLook, saveDay, savePick, today, todayOnly, useStore, weatherNow, type Pick } from '../lib/store.ts';
 import { USES, suits, suitsBy, terms, useOf, words, type Cat } from '../lib/tags.ts';
 import { Icon, IconButton, Letters, Sheet, Thumb, ViewSwitch, useNav, useTry } from './bits.tsx';
@@ -33,7 +33,8 @@ export function Today() {
     const o = occ, before = today().picks?.[o];
     let note = '';
     try {
-      if (!weatherNow() && s.prof.city) { setBusy('Checking the weather'); const w = await tryWeather(s.prof.city, now()); if (w) saveDay({ wx: w }); else note = 'The weather could not be looked up, so this pick ignores it'; }
+      const had = weatherNow();
+      if (s.prof.city && (!had || (!had.hand && had.wind === undefined))) { setBusy('Checking the weather'); const w = await tryWeather(s.prof.city, now()); if (w) saveDay({ wx: w }); else if (!had) note = 'The weather could not be looked up, so this pick ignores it'; }
       setBusy('Going through your closet');
       const tried = [...(before?.tried || []), ...(before ? [names(before.ids)] : [])].slice(-6);
       const p = await suggest({ occ: o, plan: plan.trim(), wx: weatherNow(), keep, avoid: tried });
@@ -57,7 +58,7 @@ export function Today() {
       <div className="front">
         <header className="paper-head">
           <ViewSwitch />
-          <button type="button" className="wx" onClick={() => setSheet('wx')}><Icon of={wx?.rain ? CloudRain : CloudSun} />{wx ? <Letters mode="slot" text={`${wx.lo}–${wx.hi}°`} /> : 'Set weather'}</button>
+          <button type="button" className="wx" onClick={() => setSheet('wx')}><Icon of={wx?.rain ? CloudRain : windy(wx) ? Wind : CloudSun} />{wx ? <span><Letters mode="slot" text={`${wx.lo}–${wx.hi}°`} />{feels(wx) != null && <small>Feels like {feels(wx)}°</small>}</span> : 'Set weather'}</button>
         </header>
         {items.length ? <Mixer ids={ids} items={items} occ={occ} slot={slot} setSlot={setSlot} change={change} />
           : <div className="bare-stage"><p>Your clothes hang here once you add them</p><Button label="Add clothes" variant="primary" onClick={() => go('add')} /></div>}
@@ -129,12 +130,13 @@ function OccSheet({ open, close, choose }: { open: boolean; close: () => void; c
 
 function WeatherSheet({ open, close }: { open: boolean; close: () => void }) {
   const { prof } = useStore(), wx = weatherNow(), u = prof.unit || 'F', { go } = useNav();
-  const [lo, setLo] = useState<number | null>(null), [hi, setHi] = useState<number | null>(null), [rain, setRain] = useState(false), bad = lo != null && hi != null && lo > hi;
-  useEffect(() => { if (open) { setLo(wx?.lo ?? null); setHi(wx?.hi ?? null); setRain(!!wx?.rain); } }, [open]);
+  const [lo, setLo] = useState<number | null>(null), [hi, setHi] = useState<number | null>(null), [feel, setFeel] = useState<number | null>(null), [wind, setWind] = useState<number | null>(null), [rain, setRain] = useState(false), bad = lo != null && hi != null && lo > hi;
+  useEffect(() => { if (open) { setLo(wx?.lo ?? null); setHi(wx?.hi ?? null); setFeel(wx?.feel ?? null); setWind(wx?.wind ?? null); setRain(!!wx?.rain); } }, [open]);
   return (
-    <Sheet title={wx?.city && !wx.hand ? `Weather in ${wx.city}` : 'Weather today'} open={open} close={close} act={<Button label="Save" variant="primary" isDisabled={lo == null || hi == null || bad} onClick={() => { saveDay({ wx: { lo: Math.round(lo!), hi: Math.round(hi!), rain, text: '', url: '', unit: u, city: prof.city || '', hand: true } }); close(); }} />}>
+    <Sheet title={wx?.city && !wx.hand ? `Weather in ${wx.city}` : 'Weather today'} open={open} close={close} act={<Button label="Save" variant="primary" isDisabled={lo == null || hi == null || bad} onClick={() => { saveDay({ wx: { lo: Math.round(lo!), hi: Math.round(hi!), feel: feel == null ? null : Math.round(feel), feelHi: hi === wx?.hi ? wx?.feelHi ?? null : null, wind: wind == null ? null : Math.max(0, Math.round(wind)), rain, text: '', url: '', unit: u, city: prof.city || '', hand: true } }); close(); }} />}>
       {wx?.text && <p>{wx.text}. {wx.url && <a href={wx.url} target="_blank" rel="noopener noreferrer">Source</a>}</p>}
       <div className="pair"><NumberInput label={`Low, °${u}`} value={lo as any} onChange={(v: any) => setLo(v ?? null)} /><NumberInput label={`High, °${u}`} value={hi as any} onChange={(v: any) => setHi(v ?? null)} status={bad ? { type: 'error', message: 'Must be above the low' } : undefined} /></div>
+      <div className="pair"><NumberInput label={`Low feels like, °${u}`} value={feel as any} onChange={(v: any) => setFeel(v ?? null)} /><NumberInput label={`Wind, ${speed(u)}`} value={wind as any} onChange={(v: any) => setWind(v ?? null)} /></div>
       <Switch label="Rain or snow" value={rain} onChange={setRain} labelPosition="start" labelSpacing="spread" width="100%" />
       {prof.city ? <p className="soft">Claude looks up {prof.city} when it picks an outfit.</p> : <Button label="Set your city to look it up" variant="ghost" onClick={() => { close(); go('you'); }} />}
     </Sheet>

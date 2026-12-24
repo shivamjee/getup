@@ -16,13 +16,13 @@ Getup is a private Claude artifact: a web page on claude.ai that can ask Claude 
 | Photos | The artifact's own file storage |
 | Cut-outs | Made on your device when you add photos |
 | Phone layout | The tabs sit at the bottom. Claude can give the page more height than the screen shows, so the page measures how much of itself is visible and stops there. Sheets you type in keep their button at the top, clear of the keyboard |
-| Weather | Claude searches for it by city. You can correct it |
+| Weather | Claude searches for it by city: low, high, what they feel like, wind and rain. You can correct it |
 
 ## Sorting clothes
 
 - **Kind:** jackets, hoodies and sweaters, tops, pants, shorts, skirts, dresses, shoes, extras, each split further (jeans, chinos, dress pants, sweatpants).
 - **Good for:** Gym, Errands, Office, Everyday, Party, Formal, Home. Search and Today use this.
-- **Layers:** a hoodie or sweater goes over a top. A sweatshirt is the top itself. Claude adds a jacket to any of these only when it is cold: a low of 2°C (36°F) or less at home, 8°C (46°F) on a trip.
+- **Layers:** a hoodie or sweater goes over a top. A sweatshirt is the top itself. Claude adds a jacket to any of these only when it feels cold: a low that feels like 2°C (36°F) or less at home, 8°C (46°F) on a trip. On a windy day it is asked for a piece that blocks wind.
 
 ## Showing an outfit
 
