@@ -1,0 +1,10 @@
+# Generated, copied or not code: keep them out of the map
+app/
+screenshots/
+node_modules/
+src/figures/kernel.js
+package-lock.json
+*.md
+package.json
+tsconfig.json
+vite.config.ts

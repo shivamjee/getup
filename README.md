@@ -1,28 +1,41 @@
-<img src="app/logo.svg" width="72" alt="">
+<p align="center"><img src="app/logo.svg" width="88" alt=""></p>
 
-# Getup
+<h1 align="center">Getup</h1>
 
-A private closet app that runs inside your own Claude account. Claude tags your clothes, picks an outfit for the weather and your day, and learns how you dress.
+<p align="center"><b>Your whole closet, on your phone. Flick through it until the outfit feels right.</b></p>
 
-![Today: an office outfit for a cool day, with a reason for each piece](screenshots/today.png)
+![Getup on an iPad: an olive bomber, white shirt, jeans and loafers on a cream wall, with a row of clothes to scroll for each part of the outfit](screenshots/today.png)
 
-- **Today:** choose or search what you are dressing for (gym, grocery run, dinner) to see the pieces that suit it. Then get one outfit for the weather, with a reason for each piece. Swap, like, or ask for another.
-- **Closet:** every piece, sorted by kind (jeans, dress pants, gym shorts, hoodies) and by what it is good for, in a grid or on a rail.
-- **Build:** mix your own outfit, or let Claude fill in the rest.
-- **Looks:** outfits you wore, liked, saved or photographed, ready to wear again.
-- **Trips:** a small packing list from your own clothes, with outfits for the day, evenings, the hotel, the gym or something formal.
-- **My style:** what Claude has learned about you, in plain words you can edit.
-- **Profile:** your city, dress code and other answers. You can run setup again from here.
+You own more outfits than you wear. Getup hangs up everything you have, puts one full outfit in front of you, and lets you swap any part of it with your thumb. Stuck? Claude checks the weather, looks at what you are doing today, and dresses you from your own clothes.
 
-Outfits are shown put together as worn, or laid flat.
+It lives privately inside your Claude account. No new app account, no API key, and nothing to pay beyond your Claude plan.
 
-| Closet | Pack for a trip |
-|---|---|
-| ![Closet: clothes in a grid with filters](screenshots/closet.png) | ![Trip: a packing list with day, evening and hotel outfits](screenshots/trip.png) |
+## Try things on without the pile on the bed
 
-The clothes in these pictures are drawn samples. Your closet starts empty.
+<img src="screenshots/swipe.gif" width="280" align="right" alt="Scrolling a row of trousers and jackets on a phone while the outfit above changes to match">
 
-## Set it up
+**Scroll, and the outfit changes.** The next and previous pieces wait on either side, so you always see what is coming.
+
+**Say where you are going.** Everyday, office, gym, party, or type your own: a wedding, a gallery opening, a long flight.
+
+**Love the jacket, not the rest?** Tap it to keep it, then **Fill the rest**. Claude builds around it and tells you why it chose each piece.
+
+**It learns you.** What you wear, like and swap turns into short notes in plain words. You can read them, and correct them.
+
+<br clear="right">
+
+## Everything has a place
+
+| Laid flat | Closet | Trips |
+|---|---|---|
+| ![A jacket, shirt, jeans and loafers laid side by side](screenshots/flat.png) | ![Jackets and sweaters hanging on rails](screenshots/closet.png) | ![A packing list for Lisbon with two of eight pieces packed](screenshots/trip.png) |
+| See every piece whole, even the shirt under the jacket | Your clothes hanging on rails, by kind. Search "black jeans" and there they are | A small bag that mixes well, with an outfit for each part of the trip |
+
+There is also **Looks**, for the outfits worth wearing again, and **You**, with the colors in your closet and what Claude has learned.
+
+Made for iPhone and iPad first. It also runs on a computer, and should on Android, which is not tested yet. The clothes in these pictures are drawn samples: your closet starts empty, ready for yours.
+
+## Get yours in three steps
 
 You need a Claude account that can create artifacts, and Claude Code signed in to it.
 
@@ -30,7 +43,7 @@ You need a Claude account that can create artifacts, and Claude Code signed in t
 2. Say **"Set up my closet."**
 3. Open the link Claude gives you. The app walks you through adding photos and a few questions.
 
-On an iPhone, iPad or Android phone, open the same link signed in to the same Claude account.
+On your phone or iPad, open the same link signed in to the same Claude account.
 
 ## Taking photos
 
@@ -59,6 +72,16 @@ Nothing beyond your Claude plan. Tagging photos, picking outfits, checking weath
 
 | File | What it is |
 |---|---|
-| `app/index.html` | The whole app |
+| `app/index.html` | The whole app, built from `src/`. This is the only file you need |
+| `src/` | The source, in React and TypeScript |
 | `CLAUDE.md` | Setup steps and rules for Claude |
 | `PLAN.md` | How the app works, and what is not tested yet |
+| `graphify-out/` | A map of the code, so Claude can find its way without reading every file |
+
+## Change the app
+
+You need Node 24 or later.
+
+1. `npm install`
+2. `npm run dev` opens the app with drawn sample clothes and canned answers. Nothing leaves your computer except the font request to Google Fonts. Add `?new` to the address for an empty closet.
+3. `npm test`, then `npm run build` to write `app/index.html`.
